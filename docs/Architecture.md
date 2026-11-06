@@ -1,73 +1,75 @@
-# Architecture.md
+# Architecture
 
-_Last updated: Phase 0_
+Aster is a Next.js App Router application with a deliberately isolated data layer. The current local preview uses a single-file JSON store; the production target replaces that layer with Supabase without rewriting the UI.
 
-## System Overview
+## Current runtime
 
 ```
-┌─────────────┐      HTTPS       ┌──────────────────────┐
-│   Browser    │ ───────────────▶│  Vercel (Next.js 15)  │
-│ (Next client)│◀─────────────── │  App Router + API     │
-└─────────────┘                  │  routes / Server      │
-                                  │  Actions               │
-                                  └──────────┬────────────┘
-                                             │ Supabase JS (publishable key, RLS-enforced)
-                                             ▼
-                                  ┌──────────────────────┐
-                                  │      Supabase          │
-                                  │  Postgres + Auth +     │
-                                  │  Storage + Realtime     │
-                                  └──────────────────────┘
-                                             ▲
-                                             │ service role key (server-only)
-                                  ┌──────────┴────────────┐
-                                  │  Inference sidecar      │
-                                  │  (Fly.io/Render free tier,│
-                                  │   Ollama, small model)  │
-                                  │  — added in Phase 6     │
-                                  └──────────────────────┘
+Browser
+  │  Server Components + Server Actions (same-origin POSTs)
+  ▼
+Next.js 16 on Node (local)
+  │
+  ├─ lib/actions/*       validated write boundaries
+  ├─ lib/demo/queries    read models and view builders
+  ├─ lib/demo/mutations  domain mutations
+  ├─ lib/demo/store      cached snapshot + serialised atomic writes
+  └─ .data/aster-demo.json
 ```
 
-## Hosting Topology
+Uploads use `POST /api/upload`, which validates type/size and writes to `public/uploads/<userId>/` for local use.
 
-| Component | Provider | Tier |
-|---|---|---|
-| Frontend + API routes + Server Actions | Vercel | Hobby (free) |
-| Database, Auth, Storage, Realtime | Supabase | Free (500MB DB, pauses after 7 days inactivity) |
-| Local/dev-time AI | Ollama on dev machine | Free |
-| Runtime AI (Phase 6+) | Fly.io/Render sidecar running quantized Ollama model, called over HTTPS from Vercel | Free tier |
-| Error tracking | Sentry | Free (5k events/mo) |
-| Rate limiting | Upstash Redis | Free tier — added Phase 1 |
+### Layers
 
-## Tech Stack Decisions (Phase 0)
-
-| Decision | Rationale |
+| Layer | Responsibility |
 |---|---|
-| Next.js 15 App Router | SSR/ISR support, native Vercel deploy, Server Actions remove need for a separate API layer for simple mutations |
-| Supabase (not Neon+NextAuth) | Bundles Postgres + Auth + Storage + Realtime in one free project — fewer moving parts for a $0 budget |
-| `@supabase/ssr` | Official cookie-based session helper compatible with Next Server Components/middleware |
-| Zod at every API boundary | Prevents malformed/malicious input from reaching Postgres; single source of truth for validation |
-| RLS enabled from table #1 | Per the "Do Not" list — retrofitting RLS later is far more expensive than authoring it with the schema |
-| Server Actions for auth (not client-side fetch to `/api`) | Fewer round trips, CSRF-safe by default in Next 15, less client bundle |
+| **Route / page** | Authentication guard, query composition, metadata, layout |
+| **View builder** | `lib/demo/queries.ts` turns raw entities into view models (counts adjusted for the current viewer, privacy filtering, comment trees) |
+| **Server action** | Session check, Zod validation, rate limiting, mutation call, revalidation, redirect/result |
+| **Domain mutation** | Business rules (e.g. message-request gating, follow/orbit toggles) |
+| **Store** | In-memory cache, atomic temp-file rename, serialised writes through a promise queue |
 
-## Auth Flow (Phase 0)
+### Why a local JSON store
 
-1. User submits sign-up form → `signUpAction` (Server Action) validates via Zod → `supabase.auth.signUp()`.
-2. Postgres trigger `handle_new_user` auto-creates a matching `profiles` row from auth metadata (display name, DOB) — the client never writes DOB directly into `profiles`.
-3. Session cookie is set via `@supabase/ssr`; `middleware.ts` refreshes it on every request.
-4. Protected routes (`/feed`, `/discover`, `/messages`, `/settings`) redirect to `/login` if no session — enforced in `middleware.ts`, not just client-side.
-5. Logout is a POST to `/api/auth/logout`, which calls `supabase.auth.signOut()` and clears the cookie.
+The app needed to be fully interactive before Supabase credentials existed. The JSON store makes every flow inspectable without a backend, and keeps a clean seam for a future database adapter. It is not intended for multi-user or multi-instance deployment.
 
-## Local AI Constraint (§8)
+### Freshness and persistence
 
-Not yet wired — reserved for Phase 6. Decision on Option A (sidecar) vs Option B (rule-based v1 + batched LLM review) will be made and documented here before Phase 6 begins, per the master prompt's §8 requirement not to assume unlimited local inference in production.
+- The store loads once per Node process and serves `structuredClone` snapshots so callers cannot mutate live state.
+- Writes are serialised through `store.queue` and persisted with `fs.writeFile` + `fs.rename`.
+- Server actions call `revalidatePath` for affected routes.
+- In-memory rate limits are process-local and reset on restart.
 
-## Scheduled Jobs
+## Production target
 
-None yet. Phase 5 will add a Vercel Cron job for story expiry cleanup — will be documented here when implemented.
+```
+Browser ── HTTPS ──► Vercel / Next.js
+                         │  @supabase/ssr (cookie session)
+                         ▼
+                    Supabase
+                    ├─ Auth
+                    ├─ Postgres + RLS
+                    ├─ Storage (media)
+                    └─ Realtime (messages, presence)
+                         ▲
+                         │ signaling + TURN
+                    WebRTC peers
+```
 
-## Open Decisions / Gaps
+### Adapter plan
 
-- Object storage: Supabase Storage vs Cloudflare R2 — deferred to Phase 5 (media pipeline).
-- Realtime: Supabase Realtime vs Ably — deferred to Phase 4 (messaging).
-- i18n scaffolding (next-intl) — deferred to Phase 7, noted so it isn't forgotten.
+The current modules already expose the right seams:
+
+- Replace `readData`/`mutateData` calls with repository functions backed by Supabase.
+- Keep view builders; they are pure transformations over domain rows.
+- Replace `lib/session.ts` with `@supabase/ssr` session helpers and middleware refresh.
+- Move uploads to Supabase Storage with signed URLs; keep the same client `uploadFile` contract.
+- Add Realtime subscriptions inside the messaging client for message inserts and read receipts.
+- Add a signaling table/channel plus TURN credentials for WebRTC; do not claim remote calls until this exists.
+
+### Open decisions
+
+- Durable rate limiting: Upstash Redis or Postgres-backed token buckets.
+- Media processing: Supabase image transforms vs. an external pipeline.
+- Moderation: keep deterministic rules for v1; add human review SLAs before AI classification.
+- Push notifications: Web Push vs. native wrappers.

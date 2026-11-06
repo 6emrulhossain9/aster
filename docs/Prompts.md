@@ -1,12 +1,13 @@
-# Prompts.md
+# Prompts and AI features
 
-No AI prompts exist yet — the AI layer is Phase 6 scope per `Phases.md`.
+No AI model is wired into the current build.
 
-When Phase 6 begins, this file will record, for every local-AI feature (pre-publish content moderation, feed/discover ranking, etc.):
+v1 moderation is deterministic and manual: report categories, rate limits, a moderation queue, and human resolve/dismiss actions. There is no paid AI moderation, no generated content, and no recommendation model.
 
-- The exact prompt template used
-- Model name + version (e.g. `llama3.1:8b`, `llama-guard3:8b`)
-- Whether it runs dev-time only (Ollama on dev machine) or at runtime (sidecar per Architecture.md §8)
-- Cost ceiling / rate limit of the inference sidecar, if runtime
+If AI moderation or ranking is added later, record here:
 
-Per the master prompt's explicit rule: no AI prompt is added or changed in code without a corresponding entry here in the same commit.
+- the exact prompt and model version,
+- what data is sent and retained,
+- the human-review and appeal path,
+- evaluation results and failure modes,
+- the kill switch and rollback plan.

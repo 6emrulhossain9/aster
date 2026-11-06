@@ -1,0 +1,23 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env*.local
+.vercel
+*.log
+.DS_Store
+*.tsbuildinfo
+.data
+test-results
+playwright-report
+FINDFRIEND-source/
+
+# Local preview data and uploads
+.data/*
+! .data/.gitkeep
+public/uploads/*
+
+# Local QA artifacts
+.qa-*.mjs
+qa/

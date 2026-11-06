@@ -14,18 +14,15 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
           cache: "npm"
 
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run test
       - run: npm run build
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
 
-  # Deployment itself is handled by Vercel's native GitHub integration
-  # (git push to main -> auto-deploy), not by this workflow, to stay on
-  # the free tier's built-in CI/CD rather than provisioning a separate
-  # deploy action.
+  # Deployment is handled by Vercel's native GitHub integration once the
+  # project is connected. Supabase credentials are added in Vercel Project
+  # Settings during the production integration phase.
