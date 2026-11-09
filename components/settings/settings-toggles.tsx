@@ -8,13 +8,9 @@ import { updateSettingsAction } from "@/lib/actions/social";
 import type { UserSettings } from "@/lib/types";
 
 export type BooleanSettingKey =
-  | "emailNotifications"
-  | "pushNotifications"
   | "readReceipts"
-  | "onlineStatus"
   | "privateProfile"
-  | "messageRequests"
-  | "showActivity";
+  | "messageRequests";
 
 export function SettingsToggles({
   initial,
@@ -25,13 +21,9 @@ export function SettingsToggles({
 }) {
   const [values, setValues] = React.useState<Record<BooleanSettingKey, boolean>>(
     () => ({
-      emailNotifications: initial.emailNotifications,
-      pushNotifications: initial.pushNotifications,
       readReceipts: initial.readReceipts,
-      onlineStatus: initial.onlineStatus,
       privateProfile: initial.privateProfile,
       messageRequests: initial.messageRequests,
-      showActivity: initial.showActivity,
     }),
   );
   const [pending, startTransition] = React.useTransition();

@@ -112,7 +112,6 @@ export default async function ConversationPage({
             conversationId={conversation.id}
             muted={conversation.muted}
             other={other}
-            isGroup={isGroup}
           />
         </header>
 

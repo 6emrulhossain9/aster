@@ -25,8 +25,8 @@ export default function ErrorPage({
           A page fell out of the book.
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted">
-          This is our fault, not yours. Try again; if it keeps happening, the local
-          preview store may need a fresh start.
+          This is our fault, not yours. Try again; if it keeps happening, reload the
+          page or come back in a moment.
         </p>
         {error.digest ? (
           <p className="mt-3 font-code text-[0.55rem] uppercase tracking-[0.08em] text-faint">

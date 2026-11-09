@@ -75,6 +75,29 @@ export function isVideoUrl(url: string) {
   return /\.(mp4|webm|mov)(\?|$)/i.test(url);
 }
 
+/**
+ * Accepts same-origin paths and files served by Aster's own Supabase Storage
+ * bucket. Rejects arbitrary remote URLs so profile media cannot become a
+ * tracking pixel or mixed-content vector.
+ */
+export function isAllowedMediaUrl(url: string) {
+  if (/^\/(?!\/)/.test(url)) return true;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:") return false;
+    const allowedHost = process.env.NEXT_PUBLIC_SUPABASE_URL
+      ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
+      : "";
+    return Boolean(
+      allowedHost &&
+        parsed.hostname === allowedHost &&
+        parsed.pathname.startsWith("/storage/v1/object/public/"),
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function safeExternalUrl(raw?: string) {
   if (!raw) return undefined;
   try {

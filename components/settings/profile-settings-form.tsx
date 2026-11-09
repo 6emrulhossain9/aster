@@ -174,7 +174,7 @@ export function ProfileSettingsForm({ user }: { user: User }) {
             </label>
           </div>
           <p className="mt-3 font-code text-[0.52rem] uppercase tracking-[0.08em] text-faint">
-            JPG, PNG, WebP, or AVIF · up to 8 MB. Stored locally in this preview.
+            JPG, PNG, WebP, or AVIF · up to 8 MB. Stored securely in your media library.
           </p>
         </div>
       </section>

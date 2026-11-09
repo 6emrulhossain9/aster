@@ -164,7 +164,7 @@ export default async function ModerationPage({
 
                 <div className="mt-3 rounded-2xl border border-line bg-surface/60 p-3.5">
                   <p className="text-sm leading-relaxed text-ink">
-                    {report.targetExcerpt || "No preview available."}
+                    {report.targetExcerpt || "No text available."}
                   </p>
                   {report.targetHref ? (
                     <Link
@@ -238,9 +238,9 @@ export default async function ModerationPage({
         <p className="eyebrow">How this queue works</p>
         <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-muted">
           <li>· Reports are reviewed by people, never auto-published.</li>
-          <li>· Resolving or dismissing closes the report; it does not delete content in this preview.</li>
+          <li>· Resolving or dismissing closes the report; it does not delete the content.</li>
           <li>· The reporter is never revealed to the person reported.</li>
-          <li>· Production adds audit logs, appeals, and role-scoped actions.</li>
+          <li>· Decisions are recorded on the report. Appeals and blocking are not available yet.</li>
         </ul>
       </section>
     </div>

@@ -126,7 +126,7 @@ export function ReelComposer({ viewerName }: { viewerName: string }) {
 
       <Modal
         title="Share a reel"
-        description="A short vertical video. Keep it under 50 MB. All processing stays on this machine in the local preview."
+        description="A short vertical video. Keep it under 50 MB. Uploaded securely to your media library."
         open={open}
         onOpenChange={(next) => (next ? setOpen(true) : close())}
       >

@@ -101,8 +101,15 @@ export function OnboardingWizard({
       });
       if (result?.error) {
         setError(result.error);
-        toast({ title: "Could not finish onboarding", description: result.error, tone: "error" });
+        toast({
+          title: "Could not finish onboarding",
+          description: result.error,
+          tone: "error",
+        });
+        return;
       }
+      router.replace("/home");
+      router.refresh();
     });
   };
 
@@ -171,7 +178,7 @@ export function OnboardingWizard({
                     <Field
                       label="Handle"
                       htmlFor="onboarding-handle"
-                      hint={handleValid ? "available in this preview" : "2–24 letters, numbers, . or _"}
+                      hint="2–24 letters, numbers, . or _"
                     >
                       <div className="relative">
                         <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-faint">
@@ -309,6 +316,18 @@ export function OnboardingWizard({
               </p>
 
               <div className="mt-5 max-h-[50dvh] space-y-2 overflow-y-auto pr-1">
+                {suggestions.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-line-strong bg-surface/50 px-4 py-8 text-center">
+                    <Users className="mx-auto size-5 text-faint" />
+                    <p className="mt-3 font-display text-xl text-ink">
+                      You&apos;re early.
+                    </p>
+                    <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-muted">
+                      There are no other people to suggest yet. Skip this step and
+                      find people later from Explore or your first room.
+                    </p>
+                  </div>
+                ) : null}
                 {suggestions.map((person) => {
                   const following = follows.includes(person.id);
                   const inOrbit = orbit.includes(person.id);

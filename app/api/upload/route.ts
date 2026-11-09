@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { promises as fs } from "node:fs";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { getSessionUser } from "@/lib/session";
+import { createAdminSupabase } from "@/lib/supabase/admin";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 const IMAGE_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -57,24 +57,57 @@ export async function POST(request: Request) {
   }
 
   const bytes = Buffer.from(await file.arrayBuffer());
+  const fileName = `${user.id}/${randomUUID()}.${extension}`;
+
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = createAdminSupabase();
+      const upload = await supabase.storage.from("media").upload(fileName, bytes, {
+        contentType: file.type,
+        cacheControl: "31536000",
+        upsert: false,
+      });
+      if (upload.error) {
+        return NextResponse.json(
+          { error: "That upload did not go through. Try a smaller file." },
+          { status: 502 },
+        );
+      }
+      const { data } = supabase.storage.from("media").getPublicUrl(fileName);
+      return NextResponse.json({
+        url: data.publicUrl,
+        type: isVideo ? "video" : "image",
+        size: file.size,
+        alt: "",
+      });
+    } catch {
+      return NextResponse.json(
+        { error: "The media service is unavailable. Try again shortly." },
+        { status: 503 },
+      );
+    }
+  }
+
+  const { promises: fs } = await import("node:fs");
+  const path = await import("node:path");
   const folder = path.join(process.cwd(), "public", "uploads", user.id);
-  const fileName = `${randomUUID()}.${extension}`;
+  const localName = `${randomUUID()}.${extension}`;
 
   try {
     await fs.mkdir(folder, { recursive: true });
-    await fs.writeFile(path.join(folder, fileName), bytes);
+    await fs.writeFile(path.join(folder, localName), bytes);
   } catch {
     return NextResponse.json(
       {
         error:
-          "Uploads are unavailable in this environment. The local preview stores media on disk.",
+          "Uploads are unavailable right now. Try again later.",
       },
       { status: 500 },
     );
   }
 
   return NextResponse.json({
-    url: `/uploads/${user.id}/${fileName}`,
+    url: `/uploads/${user.id}/${localName}`,
     type: isVideo ? "video" : "image",
     size: file.size,
     alt: "",

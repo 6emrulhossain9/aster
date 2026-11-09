@@ -40,7 +40,7 @@ export function SignUpForm() {
       <Field
         label="Password"
         htmlFor="password"
-        hint="Any 6+ characters in preview"
+        hint="Use at least 8 characters"
       >
         <div className="relative">
           <Input
@@ -48,10 +48,10 @@ export function SignUpForm() {
             name="password"
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
-            placeholder="At least 6 characters"
+            placeholder="At least 8 characters"
             className="pr-11"
             required
-            minLength={6}
+            minLength={8}
           />
           <button
             type="button"
@@ -91,7 +91,7 @@ export function SignUpForm() {
         {pending ? "Finding your corner…" : "Create your account"}
       </Button>
       <p className="text-center text-xs leading-relaxed text-faint">
-        This is a local preview. No email is sent and no data leaves your machine.
+        Your account is protected by Supabase Auth. No password is stored in this app.
       </p>
       <p className="text-center text-sm text-muted">
         Already have an account?{" "}

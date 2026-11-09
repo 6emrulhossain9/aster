@@ -8,13 +8,14 @@ import type {
   ID,
   Media,
   Message,
+  NotificationType,
   Post,
   Report,
   Story,
   User,
   UserSettings,
 } from "@/lib/types";
-import { handleFromName } from "@/lib/utils";
+import { handleFromName, isAllowedMediaUrl } from "@/lib/utils";
 
 function nowIso() {
   return new Date().toISOString();
@@ -22,6 +23,26 @@ function nowIso() {
 
 function id(prefix: string) {
   return `${prefix}_${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`;
+}
+
+/**
+ * Admin bootstrap for a real deployment.
+ *
+ * `ASTER_ADMIN_EMAILS` is a comma-separated allowlist of owner emails. The
+ * first profile ever created on an empty deployment also becomes an admin so a
+ * fresh install can never end up with nobody able to moderate. Configured
+ * emails are promoted on every sign-in, which makes role recovery possible
+ * without direct database access.
+ */
+function configuredAdminEmails() {
+  return (process.env.ASTER_ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function isConfiguredAdminEmail(email: string) {
+  return configuredAdminEmails().includes(email.trim().toLowerCase());
 }
 
 function requireUser(data: DemoData, userId: ID): User {
@@ -46,10 +67,87 @@ function toggleInList(list: ID[], value: ID) {
   return true;
 }
 
+/**
+ * Adds one unread notification, deduplicated by actor/type/target so repeated
+ * likes or re-follows cannot pile up. Self-actions never notify.
+ */
+function notify(
+  data: DemoData,
+  input: {
+    userId: ID;
+    actorId?: ID;
+    type: NotificationType;
+    targetId?: ID;
+    text: string;
+    href: string;
+  },
+) {
+  if (!input.userId || input.userId === input.actorId) return;
+  const duplicate = data.notifications.some(
+    (notification) =>
+      notification.userId === input.userId &&
+      notification.type === input.type &&
+      notification.actorId === input.actorId &&
+      notification.targetId === input.targetId &&
+      !notification.read,
+  );
+  if (duplicate) return;
+  data.notifications.push({
+    id: id("notif"),
+    userId: input.userId,
+    type: input.type,
+    actorId: input.actorId,
+    targetId: input.targetId,
+    text: input.text,
+    createdAt: nowIso(),
+    read: false,
+    href: input.href,
+  });
+}
+
+function clearUnreadNotification(
+  data: DemoData,
+  input: {
+    userId: ID;
+    actorId: ID;
+    type: NotificationType;
+    targetId: ID;
+  },
+) {
+  data.notifications = data.notifications.filter(
+    (notification) =>
+      !(
+        !notification.read &&
+        notification.userId === input.userId &&
+        notification.actorId === input.actorId &&
+        notification.type === input.type &&
+        notification.targetId === input.targetId
+      ),
+  );
+}
+
 export async function togglePostLike(viewerId: ID, postId: ID) {
   return mutateData((data) => {
     const post = requirePost(data, postId);
+    const viewer = requireUser(data, viewerId);
     const liked = toggleInList(post.likedBy, viewerId);
+    if (liked) {
+      notify(data, {
+        userId: post.authorId,
+        actorId: viewerId,
+        type: "like",
+        targetId: post.id,
+        text: `${viewer.name} liked your post.`,
+        href: `/post/${post.id}`,
+      });
+    } else {
+      clearUnreadNotification(data, {
+        userId: post.authorId,
+        actorId: viewerId,
+        type: "like",
+        targetId: post.id,
+      });
+    }
     return {
       liked,
       count: post.baseLikes + post.likedBy.length,
@@ -156,16 +254,16 @@ export async function addComment(
   },
 ) {
   return mutateData((data) => {
-    const targetExists =
+    const viewer = requireUser(data, viewerId);
+    const target =
       input.targetType === "post"
-        ? data.posts.some((post) => post.id === input.targetId)
-        : data.reels.some((reel) => reel.id === input.targetId);
-    if (!targetExists) throw new Error("That conversation is no longer available.");
+        ? data.posts.find((post) => post.id === input.targetId)
+        : data.reels.find((reel) => reel.id === input.targetId);
+    if (!target) throw new Error("That conversation is no longer available.");
 
+    let parent: (typeof data.comments)[number] | undefined;
     if (input.parentId) {
-      const parent = data.comments.find(
-        (comment) => comment.id === input.parentId,
-      );
+      parent = data.comments.find((comment) => comment.id === input.parentId);
       if (!parent) throw new Error("That reply is no longer available.");
     }
 
@@ -181,6 +279,30 @@ export async function addComment(
       parentId: input.parentId,
     };
     data.comments.push(comment);
+
+    const href =
+      input.targetType === "post"
+        ? `/post/${input.targetId}#comments`
+        : `/reels?reel=${input.targetId}`;
+    notify(data, {
+      userId: target.authorId,
+      actorId: viewerId,
+      type: "comment",
+      targetId: input.targetId,
+      text: `${viewer.name} commented on your ${input.targetType}.`,
+      href,
+    });
+    if (parent && parent.authorId !== target.authorId) {
+      notify(data, {
+        userId: parent.authorId,
+        actorId: viewerId,
+        type: "comment",
+        targetId: parent.id,
+        text: `${viewer.name} replied to your comment.`,
+        href,
+      });
+    }
+
     return comment;
   });
 }
@@ -203,7 +325,25 @@ export async function toggleReelLike(viewerId: ID, reelId: ID) {
   return mutateData((data) => {
     const reel = data.reels.find((candidate) => candidate.id === reelId);
     if (!reel) throw new Error("That reel is no longer available.");
+    const viewer = requireUser(data, viewerId);
     const liked = toggleInList(reel.likedBy, viewerId);
+    if (liked) {
+      notify(data, {
+        userId: reel.authorId,
+        actorId: viewerId,
+        type: "like",
+        targetId: reel.id,
+        text: `${viewer.name} liked your reel.`,
+        href: `/reels?reel=${reel.id}`,
+      });
+    } else {
+      clearUnreadNotification(data, {
+        userId: reel.authorId,
+        actorId: viewerId,
+        type: "like",
+        targetId: reel.id,
+      });
+    }
     return { liked, count: reel.baseLikes + reel.likedBy.length };
   });
 }
@@ -253,7 +393,8 @@ export async function followUser(
   orbit = false,
 ) {
   return mutateData((data) => {
-    requireUser(data, targetId);
+    const target = requireUser(data, targetId);
+    const viewer = requireUser(data, viewerId);
     if (viewerId === targetId) throw new Error("You cannot follow yourself.");
     const existing = data.follows.find(
       (follow) =>
@@ -268,8 +409,15 @@ export async function followUser(
         orbit,
         createdAt: nowIso(),
       });
+      notify(data, {
+        userId: targetId,
+        actorId: viewerId,
+        type: "follow",
+        targetId,
+        text: `${viewer.name} started following you.`,
+        href: `/u/${viewer.handle}`,
+      });
     }
-    const target = requireUser(data, targetId);
     return {
       following: true,
       orbit,
@@ -286,6 +434,12 @@ export async function unfollowUser(viewerId: ID, targetId: ID) {
       (follow) =>
         !(follow.followerId === viewerId && follow.followingId === targetId),
     );
+    clearUnreadNotification(data, {
+      userId: targetId,
+      actorId: viewerId,
+      type: "follow",
+      targetId,
+    });
     const target = requireUser(data, targetId);
     return {
       following: false,
@@ -317,6 +471,17 @@ export async function joinCommunity(viewerId: ID, communityId: ID) {
     if (!community) throw new Error("That community is no longer available.");
     if (!community.memberIds.includes(viewerId)) {
       community.memberIds.push(viewerId);
+      const viewer = requireUser(data, viewerId);
+      for (const moderatorId of community.moderatorIds) {
+        notify(data, {
+          userId: moderatorId,
+          actorId: viewerId,
+          type: "community",
+          targetId: community.id,
+          text: `${viewer.name} joined ${community.name}.`,
+          href: `/communities/${community.slug}`,
+        });
+      }
     }
     return {
       joined: true,
@@ -564,6 +729,7 @@ export async function addThreadReply(
     if (!community?.memberIds.includes(viewerId)) {
       throw new Error("Join the community to join the conversation.");
     }
+    const viewer = requireUser(data, viewerId);
     const reply = {
       id: id("tr"),
       threadId,
@@ -575,6 +741,14 @@ export async function addThreadReply(
     };
     data.threadReplies.push(reply);
     thread.lastActivityAt = nowIso();
+    notify(data, {
+      userId: thread.authorId,
+      actorId: viewerId,
+      type: "comment",
+      targetId: thread.id,
+      text: `${viewer.name} replied to your thread.`,
+      href: `/communities/${community.slug}/threads/${thread.id}`,
+    });
     return reply;
   });
 }
@@ -585,7 +759,34 @@ export async function toggleThreadReplyLike(viewerId: ID, replyId: ID) {
       (candidate) => candidate.id === replyId,
     );
     if (!reply) throw new Error("That reply is no longer available.");
+    const viewer = requireUser(data, viewerId);
+    const thread = data.threads.find(
+      (candidate) => candidate.id === reply.threadId,
+    );
+    const community = thread
+      ? data.communities.find((candidate) => candidate.id === thread.communityId)
+      : undefined;
     const liked = toggleInList(reply.likedBy, viewerId);
+    if (liked) {
+      notify(data, {
+        userId: reply.authorId,
+        actorId: viewerId,
+        type: "like",
+        targetId: reply.id,
+        text: `${viewer.name} liked your reply.`,
+        href:
+          thread && community
+            ? `/communities/${community.slug}/threads/${thread.id}`
+            : "/communities",
+      });
+    } else {
+      clearUnreadNotification(data, {
+        userId: reply.authorId,
+        actorId: viewerId,
+        type: "like",
+        targetId: reply.id,
+      });
+    }
     return { liked, count: reply.baseLikes + reply.likedBy.length };
   });
 }
@@ -608,6 +809,27 @@ export async function getOrCreateDirectConversation(
     if (existing) {
       if (existing.requestFor === viewerId) {
         existing.requestFor = undefined;
+        const viewer = requireUser(data, viewerId);
+        for (const memberId of existing.memberIds) {
+          if (memberId === viewerId) continue;
+          notify(data, {
+            userId: memberId,
+            actorId: viewerId,
+            type: "request",
+            targetId: existing.id,
+            text: `${viewer.name} accepted your message request.`,
+            href: `/messages/${existing.id}`,
+          });
+        }
+        for (const notification of data.notifications) {
+          if (
+            notification.userId === viewerId &&
+            notification.type === "request" &&
+            notification.targetId === existing.id
+          ) {
+            notification.read = true;
+          }
+        }
       }
       return { conversationId: existing.id };
     }
@@ -646,6 +868,7 @@ export async function sendMessage(
     if (conversation.requestFor === viewerId) {
       throw new Error("Accept this message request before replying.");
     }
+    const viewer = requireUser(data, viewerId);
     const message: Message = {
       id: id("msg"),
       conversationId: conversation.id,
@@ -656,6 +879,20 @@ export async function sendMessage(
     };
     data.messages.push(message);
     conversation.reads[viewerId] = message.createdAt;
+    for (const memberId of conversation.memberIds) {
+      if (memberId === viewerId) continue;
+      const isRequest = conversation.requestFor === memberId;
+      notify(data, {
+        userId: memberId,
+        actorId: viewerId,
+        type: isRequest ? "request" : "message",
+        targetId: conversation.id,
+        text: isRequest
+          ? `${viewer.name} sent you a message request.`
+          : `${viewer.name} sent you a message.`,
+        href: `/messages/${conversation.id}`,
+      });
+    }
     return { messageId: message.id, createdAt: message.createdAt };
   });
 }
@@ -669,6 +906,15 @@ export async function markConversationRead(viewerId: ID, conversationId: ID) {
     );
     if (!conversation) return { read: false };
     conversation.reads[viewerId] = nowIso();
+    for (const notification of data.notifications) {
+      if (
+        notification.userId === viewerId &&
+        notification.targetId === conversation.id &&
+        (notification.type === "message" || notification.type === "request")
+      ) {
+        notification.read = true;
+      }
+    }
     return { read: true };
   });
 }
@@ -710,6 +956,27 @@ export async function acceptMessageRequest(
     if (!conversation) throw new Error("That request is no longer available.");
     conversation.requestFor = undefined;
     conversation.reads[viewerId] = nowIso();
+    const viewer = requireUser(data, viewerId);
+    for (const memberId of conversation.memberIds) {
+      if (memberId === viewerId) continue;
+      notify(data, {
+        userId: memberId,
+        actorId: viewerId,
+        type: "request",
+        targetId: conversation.id,
+        text: `${viewer.name} accepted your message request.`,
+        href: `/messages/${conversation.id}`,
+      });
+    }
+    for (const notification of data.notifications) {
+      if (
+        notification.userId === viewerId &&
+        notification.type === "request" &&
+        notification.targetId === conversation.id
+      ) {
+        notification.read = true;
+      }
+    }
     return { accepted: true };
   });
 }
@@ -810,13 +1077,13 @@ export async function updateProfileImages(
   return mutateData((data) => {
     const user = requireUser(data, viewerId);
     if (patch.avatar) {
-      if (!patch.avatar.startsWith("/")) {
+      if (!isAllowedMediaUrl(patch.avatar)) {
         throw new Error("That portrait could not be saved.");
       }
       user.avatar = patch.avatar;
     }
     if (patch.cover) {
-      if (!patch.cover.startsWith("/")) {
+      if (!isAllowedMediaUrl(patch.cover)) {
         throw new Error("That cover image could not be saved.");
       }
       user.cover = patch.cover;
@@ -936,8 +1203,9 @@ export async function completeOnboarding(
         candidate.id !== viewerId &&
         candidate.handle.toLowerCase() === handle.toLowerCase(),
     );
+    if (taken) throw new Error("That handle is already taken. Try another.");
     user.name = input.name.trim().slice(0, 60) || user.name;
-    user.handle = taken ? user.handle : handle;
+    user.handle = handle;
     user.bio = input.bio.trim().slice(0, 240);
     user.location = input.location.trim().slice(0, 80);
     user.interests = input.interests.slice(0, 10);
@@ -980,13 +1248,14 @@ export async function createUserAccount(input: {
       handle = `${handleFromName(input.handle || input.name)}${suffix}`;
       suffix += 1;
     }
+    const isFirstAccount = data.users.length === 0;
     const user: User = {
       id: id("usr"),
       name: input.name.trim().slice(0, 60),
       handle,
       email,
-      avatar: "/demo/avatars/maya.jpg",
-      cover: "/demo/covers/profile-maya.jpg",
+      avatar: "",
+      cover: "/demo/posts/spread.jpg",
       bio: "",
       location: "",
       verified: false,
@@ -995,7 +1264,8 @@ export async function createUserAccount(input: {
       baseFollowing: 0,
       joinedAt: nowIso(),
       accent: "#C84527",
-      role: "member",
+      role:
+        isFirstAccount || isConfiguredAdminEmail(email) ? "admin" : "member",
       settings: {
         theme: "system",
         reduceMotion: false,
@@ -1010,6 +1280,22 @@ export async function createUserAccount(input: {
     };
     data.users.push(user);
     return { userId: user.id, handle: user.handle };
+  });
+}
+
+/**
+ * Promotes a profile when its email appears in `ASTER_ADMIN_EMAILS`. Called
+ * during sign-in so an owner can recover access even if the role was changed
+ * by mistake. Only this server-side allowlist can grant admin.
+ */
+export async function promoteConfiguredAdmin(viewerId: ID) {
+  return mutateData((data) => {
+    const user = requireUser(data, viewerId);
+    if (user.role === "admin" || !isConfiguredAdminEmail(user.email)) {
+      return { promoted: false };
+    }
+    user.role = "admin";
+    return { promoted: true };
   });
 }
 

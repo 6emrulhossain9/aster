@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Avatar } from "@/components/ui/avatar";
-import { enterDemoAction } from "@/lib/actions/auth";
 import { getSessionUser } from "@/lib/session";
 
 export default async function LandingPage() {
@@ -83,27 +82,17 @@ export default async function LandingPage() {
                 <ArrowRight className="size-4" />
               </Link>
             ) : (
-              <>
-                <form action={enterDemoAction}>
-                  <button
-                    type="submit"
-                    className="inline-flex h-12 items-center gap-2 rounded-full bg-vermilion px-6 text-sm font-medium text-[#fffaf3] shadow-[0_10px_26px_-14px_rgba(200,69,39,0.7)] transition-colors hover:bg-vermilion-deep"
-                  >
-                    Step inside the preview
-                    <ArrowRight className="size-4" />
-                  </button>
-                </form>
-                <Link
-                  href="/signup"
-                  className="inline-flex h-12 items-center gap-2 rounded-full border border-line-strong px-6 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-surface"
-                >
-                  Create your account
-                </Link>
-              </>
+              <Link
+                href="/signup"
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-vermilion px-6 text-sm font-medium text-[#fffaf3] shadow-[0_10px_26px_-14px_rgba(200,69,39,0.7)] transition-colors hover:bg-vermilion-deep"
+              >
+                Create your account
+                <ArrowRight className="size-4" />
+              </Link>
             )}
           </div>
           <p className="mt-5 font-code text-[0.58rem] uppercase tracking-[0.12em] text-faint">
-            Local preview · 16+ · no email required to look around
+            16+ · Built for a calmer social life
           </p>
 
           <div className="mt-12 grid max-w-lg grid-cols-3 gap-5 border-t border-line pt-5">
@@ -149,23 +138,23 @@ export default async function LandingPage() {
 
           <div className="absolute -bottom-8 -left-3 w-[270px] rounded-2xl border border-line bg-card p-3.5 shadow-float sm:-left-10 sm:w-[300px]">
             <div className="flex items-start gap-2.5">
-              <Avatar src="/demo/avatars/maya.jpg" name="Maya Chen" size={34} />
+              <Avatar src="/demo/avatars/maya.jpg" name="Aster field notes" size={34} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-medium text-ink">Maya Chen</span>
+                  <span className="text-xs font-medium text-ink">Aster field notes</span>
                   <span className="relative flex size-1.5">
                     <span className="absolute inline-flex size-full animate-ping rounded-full bg-vermilion opacity-50" />
                     <span className="relative size-1.5 rounded-full bg-vermilion" />
                   </span>
                 </div>
                 <p className="mt-0.5 font-code text-[0.53rem] uppercase tracking-[0.1em] text-faint">
-                  Now · free for a coffee walk
+                  Now · a quieter way to be online
                 </p>
                 <div className="mt-2.5 flex items-center gap-1.5 border-t border-line pt-2.5">
                   <span className="size-5 rounded-full bg-[#dfe6f7]" />
                   <span className="size-5 rounded-full bg-[#f0e3c9]" />
                   <span className="size-5 rounded-full bg-[#e0e8df]" />
-                  <span className="ml-1 text-[0.63rem] text-muted">3 friends are around</span>
+                  <span className="ml-1 text-[0.63rem] text-muted">Your people, close by</span>
                 </div>
               </div>
             </div>
@@ -272,8 +261,8 @@ export default async function LandingPage() {
                 “The best interfaces feel like they were made by someone who cared.”
               </p>
               <div className="mt-3 flex items-center gap-2 border-t border-line pt-3">
-                <Avatar src="/demo/avatars/maya.jpg" name="Maya Chen" size={26} />
-                <span className="text-[0.7rem] text-muted">Maya Chen · 45m</span>
+                <Avatar src="/demo/avatars/maya.jpg" name="Aster field notes" size={26} />
+                <span className="text-[0.7rem] text-muted">Aster field notes · a thought worth keeping</span>
                 <span className="ml-auto flex items-center gap-1 font-code text-[0.55rem] uppercase tracking-[0.1em] text-vermilion">
                   <Feather className="size-3" /> craft
                 </span>
@@ -328,24 +317,24 @@ export default async function LandingPage() {
               Come find your <em className="text-vermilion">people.</em>
             </h2>
             <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-muted">
-              The preview is full of real conversations, small rooms, and eight
-              communities to wander through. No email, no setup, no algorithm.
+              One place for the people you follow, the rooms you keep, and the things
+              you want to remember. No noise by default.
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <form action={enterDemoAction}>
-                <button
-                  type="submit"
+              {session ? (
+                <Link
+                  href="/home"
                   className="inline-flex h-12 items-center gap-2 rounded-full bg-vermilion px-6 text-sm font-medium text-[#fffaf3] transition-colors hover:bg-vermilion-deep"
                 >
-                  Step inside
+                  Return to your feed
                   <ArrowRight className="size-4" />
-                </button>
-              </form>
+                </Link>
+              ) : null}
               <Link
-                href="/signup"
+                href={session ? "/explore" : "/signup"}
                 className="inline-flex h-12 items-center gap-2 rounded-full border border-line-strong px-6 text-sm font-medium text-ink transition-colors hover:border-ink"
               >
-                Make it yours
+                {session ? "Explore something new" : "Make it yours"}
               </Link>
             </div>
           </div>

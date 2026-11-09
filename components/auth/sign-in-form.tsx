@@ -22,15 +22,11 @@ export function SignInForm() {
           name="email"
           type="text"
           autoComplete="username"
-          placeholder="maya@aster.place"
+          placeholder="you@example.com"
           required
         />
       </Field>
-      <Field
-        label="Password"
-        htmlFor="password"
-        hint="Any 6+ characters in preview"
-      >
+      <Field label="Password" htmlFor="password">
         <div className="relative">
           <Input
             id="password"
@@ -40,7 +36,7 @@ export function SignInForm() {
             placeholder="Your password"
             className="pr-11"
             required
-            minLength={6}
+            minLength={8}
           />
           <button
             type="button"
@@ -65,8 +61,7 @@ export function SignInForm() {
         {pending ? "Opening your orbit…" : "Sign in to Aster"}
       </Button>
       <p className="text-center text-xs leading-relaxed text-faint">
-        Preview auth is simulated. Use any seeded account and any password with six
-        or more characters.
+        Sessions are protected by Supabase Auth and secure cookies.
       </p>
       <p className="text-center text-sm text-muted">
         New here?{" "}

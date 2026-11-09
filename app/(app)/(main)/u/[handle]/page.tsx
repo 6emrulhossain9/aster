@@ -493,7 +493,7 @@ export default async function ProfilePage({
           emptyDescription={
             tab === "followers"
               ? "Follows arrive slowly. Keep showing up as yourself."
-              : `${profile.name.split(" ")[0]} hasn't followed anyone in this preview graph yet.`
+              : `${profile.name.split(" ")[0]} hasn't followed anyone yet.`
           }
         />
       ) : null}

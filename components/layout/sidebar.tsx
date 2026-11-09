@@ -39,7 +39,7 @@ export function Sidebar({
       <div className="mt-auto border-t border-line pt-4">
         <UserMenu user={user} />
         <p className="mt-3 px-2 font-code text-[0.55rem] uppercase tracking-[0.14em] text-faint">
-          Local preview · v0.1
+          Aster · v1.0
         </p>
       </div>
     </aside>

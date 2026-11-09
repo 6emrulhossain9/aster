@@ -1,46 +1,51 @@
 # Security and privacy
 
-This document describes the **local preview** honestly. It is not a production security claim.
+Aster is live at https://aster.aster-social.workers.dev. This document describes the current protections and the remaining gaps honestly.
 
 ## Current protections
 
 | Area | Implementation |
 |---|---|
-| Input validation | Every server action parses input with Zod (`lib/validate.ts`) before mutation |
-| Session | HTTP-only session cookie; app layout redirects unauthenticated visitors; server actions call `requireUser` |
-| Authorization in UI | Admin queue checks the `admin` role; message requests block recipient replies until accepted |
-| Uploads | Type allowlist (JPEG/PNG/WebP/AVIF), 8 MB cap, per-user folder, randomized filename |
-| Rate limiting | In-memory token buckets on posts, comments, messages, stories, reels, communities, threads, replies, reports |
-| Reports | Report dialog on posts, reels, threads, profiles; admin queue with resolve/dismiss |
-| Privacy | Private profiles hide content to non-followers; close-friend (`Orbit`) posts are scoped in queries |
-| XSS | React escaping by default; external profile links pass through `safeExternalUrl` (http/https only) |
-| Secrets | `.env*` ignored; current build reads no secrets |
-| Transport | Local HTTP only. Production must be HTTPS-only |
+| Authentication | Supabase Auth, email + password, HTTP-only session cookies via `@supabase/ssr` |
+| Authorization | Server actions verify the session; `aster_*` tables have RLS enabled and direct grants revoked |
+| Database access | All reads/writes use server-only RPCs with the service-role key; the browser only sees the publishable key |
+| Input validation | Zod schemas at every server-action boundary (`lib/validate.ts`) |
+| Concurrency | Revision-checked `aster_apply_changes` prevents silent overwrites |
+| Profiles | Private profiles are filtered server-side; unauthenticated visitors are redirected from app routes |
+| Message requests | Recipients cannot reply until they accept a request |
+| Moderation | `/studio/moderation` checks the admin/moderator role server-side |
+| Uploads | MIME allowlist, 8 MB image / 50 MB video caps, randomized UUID filenames, per-profile folders |
+| External links | `safeExternalUrl` permits only http/https |
+| Secrets | `.env*.local`, `.dev.vars`, `.data/`, and uploads are gitignored; service-role key lives in a Worker secret |
+| Transport | HTTPS on the workers.dev domain |
+| Admin recovery | `ASTER_ADMIN_EMAILS` promotes configured owner emails on sign-in |
 
 ## Explicit limitations
 
-1. **Authentication is simulated.** There is no password verification, hashing, email verification, password reset, or account recovery. Anyone with local access can sign in as any seeded persona. Never enter real credentials.
-2. **No database authorization/RLS.** The JSON store has no per-row policies. Production must enforce authorization in Postgres RLS, not only in server actions.
-3. **No end-to-end encryption.** Messages are plaintext in `.data/aster-demo.json`. Production v1 is planned as TLS + Supabase encryption at rest; true E2EE is deferred and must be disclosed.
-4. **Remote calls do not exist.** The local call dialog requests camera/mic permission and logs a call message. It does not transmit media. No signaling or TURN is configured.
-5. **Rate limits are process-local** and reset on restart. They do not protect a multi-instance deployment.
-6. **Uploads are not durable on serverless hosts.** Use object storage with signed URLs in production.
-7. **No CSP or production security headers.** Add CSP, HSTS, frame-ancestors, and a permissions policy before launch.
-8. **No block/mute enforcement beyond profile visibility.** Blocking is not part of v1 and is not exposed as a working control.
-9. **No age verification.** Signup asks for a 16+ confirmation. Production needs a jurisdiction-aware age policy and teen-safe defaults.
-10. **No audit trail** for moderation actions beyond the report record.
+1. **Email confirmation is disabled** for launch. Signups work immediately; add verified email delivery before broad public opening.
+2. **No password-reset or email-verification UI yet.** Admin recovery is handled by the owner allowlist.
+3. **No end-to-end encryption.** Messages are encrypted in transit and at rest by Supabase, but the server can read them.
+4. **Remote calls do not exist.** The fake call UI and call logging were removed; no call button is rendered.
+5. **Rate limiting is per Worker isolate**, not a durable global limiter.
+6. **Media objects are public but unguessable** (`<profileId>/<uuid>.<ext>`). Query-level privacy filtering does not make a leaked object URL private. A private bucket plus signed URLs is the next hardening step.
+7. **No CSP or production security headers yet.** Add CSP, HSTS, frame-ancestors, and Permissions-Policy.
+8. **No block/mute enforcement beyond profile visibility and conversation mute.** Blocking is not exposed as a working control.
+9. **No jurisdiction-aware age verification.** Signup asks for a 16+ confirmation.
+10. **No moderation audit trail** beyond the report record.
+11. **No push or email notifications.**
+12. **Supabase Free pauses after 7 days of inactivity.**
 
 ## Reporting and moderation
 
-Reports are stored with type, reason, optional detail, status (`open`, `resolved`, `dismissed`), reporter, and resolution metadata. The moderation page is role-guarded. v1 moderation is deterministic and manual; no AI classifier is wired.
+Reports store target type/id, reason, optional detail, reporter, status (`open`, `resolved`, `dismissed`), and resolution metadata. The moderation page is role-guarded. v1 moderation is deterministic and manual; no AI classifier is wired.
 
-## Production checklist
+## Before broad public launch
 
-- Supabase Auth with email verification, secure password storage, recovery flows, and session revocation.
-- RLS on every table; automated policy tests for cross-user reads/writes.
-- Durable rate limiting at the edge and per-user action.
-- Server-side media validation and moderation; strip EXIF; private buckets + signed URLs.
-- CSP, HSTS, Referrer-Policy, Permissions-Policy, and CSRF review.
-- Call consent, ringing state, blocking, and TURN credentials before enabling remote calls.
-- Data export/deletion, retention policy, privacy policy, and terms.
-- Logging with PII redaction and alerting.
+- Enable email confirmation and password reset.
+- Publish privacy policy, terms, and an age policy.
+- Move media to a private bucket with signed URLs.
+- Add CSP/HSTS/security headers.
+- Add durable rate limiting and abuse monitoring.
+- Add data export/deletion and retention rules.
+- Add PII-redacted logging and alerting.
+- Revisit blocking, E2E encryption, and WebRTC signaling/TURN if those features are enabled.

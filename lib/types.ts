@@ -366,7 +366,7 @@ export type StudioPoint = {
 export type StudioStat = {
   label: string;
   value: string;
-  change: number;
+  change: number | null;
   hint: string;
 };
 

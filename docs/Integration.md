@@ -1,76 +1,103 @@
-# Supabase + Vercel integration checklist
+# Deployment and integration
 
-This is the handoff plan for the blocked production phase. Nothing here is connected yet. Do not deploy until the local preview is approved and credentials are provided.
+Aster runs on **Cloudflare Workers Free** with **Supabase Free** for auth, Postgres, and storage. No paid tier or card is required.
 
-## Credentials needed
+Live URL: https://aster.aster-social.workers.dev
+
+## Credentials
+
+Local development reads `.env.local`; the Worker reads vars from `wrangler.jsonc` and secrets set with `wrangler secret put`.
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SITE_URL=             # https://aster.aster-social.workers.dev
+NEXT_PUBLIC_SUPABASE_URL=         # project URL
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
-SUPABASE_SERVICE_ROLE_KEY=        # server-only
-NEXT_PUBLIC_SITE_URL=             # Vercel URL + localhost
+SUPABASE_SERVICE_ROLE_KEY=        # Worker secret, never public
+ASTER_ADMIN_EMAILS=               # Worker secret, comma-separated owner emails
 ```
 
-Optional for calls over restrictive networks:
+`.dev.vars` holds the same values for `wrangler dev` and is gitignored.
+
+## Supabase setup
+
+1. Create a project and choose a nearby region.
+2. Enable email/password auth. Email confirmation may be disabled for launch.
+3. Apply the schema:
 
 ```bash
-NEXT_PUBLIC_TURN_URL=
-NEXT_PUBLIC_TURN_USERNAME=
-NEXT_PUBLIC_TURN_CREDENTIAL=
+node scripts/supabase-admin.mjs migrate
 ```
 
-Use a **new** Supabase project. Do not reuse `FINDFRIEND-source` or any database containing live user data.
+4. Point auth redirects at the deployed URL:
 
-## Phase 1 — Supabase project
+```bash
+node scripts/supabase-admin.mjs configure-auth https://aster.aster-social.workers.dev
+```
 
-1. Create the project and choose a region close to the primary audience.
-2. Enable email auth; decide whether email confirmation is required.
-3. Create storage buckets: `avatars`, `covers`, `posts`, `stories`, `reels`.
-4. Add schema migrations for users/profiles, follows, posts, comments, polls, stories, reels, communities, forums, threads, replies, conversations, messages, notifications, bookmarks, reports, and moderation audit.
-5. Enable RLS on every table.
-6. Add policy tests for:
-   - private profiles and Orbit-only posts,
-   - conversation membership and message-request reply gating,
-   - admin-only report transitions,
-   - storage object ownership.
-7. Add triggers for profile creation, updated timestamps, and counters if used.
-8. Seed a separate production/demo dataset; never copy the local JSON blindly.
+5. Set `ASTER_ADMIN_EMAILS` to the owner email. The first profile on an empty deployment becomes admin; configured emails are promoted on every sign-in.
+6. Never run the demo `seed` command against production.
 
-## Phase 2 — App integration
+The migration creates the `media` Storage bucket as well as the `aster_*` tables and RPCs.
 
-1. Add `@supabase/ssr` browser/server clients and middleware session refresh.
-2. Replace demo session helpers with Supabase Auth.
-3. Implement repository functions behind the existing query/mutation interfaces.
-4. Move uploads to Storage; keep the `uploadFile` client contract and add progress/error states.
-5. Add Realtime subscriptions for messages and read receipts.
-6. Add WebRTC signaling through Supabase Realtime (or a dedicated table) plus TURN; gate remote calling behind a feature flag until tested.
-7. Add durable rate limiting and server-side logging with PII redaction.
-8. Remove or clearly mark demo-only routes/data. Do not ship demo auth to production.
+## Cloudflare setup
 
-## Phase 3 — Vercel
+`wrangler.jsonc` defines:
 
-1. Import the repository into Vercel.
-2. Add environment variables for Production and Preview.
-3. Set the site URL and Supabase redirect URLs (`/auth/callback`, reset password).
-4. Build locally with `npm run build`; fix any server/client boundary issues.
-5. Deploy a **preview** first.
-6. Run the Playwright smoke suite against the preview URL.
-7. Test signup, email confirmation, sign-in, sign-out, upload, messaging, moderation permissions, and a real 1:1 call between two devices.
-8. Only then promote to production, with explicit approval.
+- Worker name `aster`
+- `workers.dev` enabled, preview URLs disabled
+- `nodejs_compat` and `global_fetch_strictly_public`
+- Static assets from `.open-next/assets`
+- Public vars for site URL, Supabase URL, publishable key
+
+Set secrets once:
+
+```bash
+npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+npx wrangler secret put ASTER_ADMIN_EMAILS
+```
+
+Then deploy:
+
+```bash
+npm run deploy:worker
+```
+
+This runs the OpenNext build and `wrangler deploy`.
+
+## Verify a deployment
+
+```bash
+# Public routes
+$env:PLAYWRIGHT_BASE_URL='https://aster.aster-social.workers.dev'; npx playwright test tests/e2e/smoke.spec.ts
+
+# Worker build locally
+npm run build:worker
+npx wrangler dev --port 8787
+```
+
+A full production pass should cover: signup, onboarding, post + media upload, like/comment/bookmark persistence, privacy toggle, stories, communities/threads, sign-out/sign-in, follow notification, message request acceptance and reply, and the admin moderation surface. Use temporary `@aster.place` accounts so `reset-production` can remove them.
+
+## Reset
+
+```bash
+node scripts/supabase-admin.mjs reset-production
+```
+
+This preserves every real account, promotes the configured admin, and deletes all content, `@aster.place` QA auth users, orphaned account links, and Storage folders owned by removed profiles. It requires `--force` if a real non-admin account would lose content.
 
 ## Rollback
 
-- Keep the local JSON preview branch/tag available.
-- Vercel can instantly roll back to the previous deployment.
-- Supabase migrations should be additive and reversible; back up before destructive changes.
-- Feature-flag remote calls and any Realtime-dependent UI.
+- Workers keep previous versions; redeploy an earlier commit with `npm run deploy:worker`.
+- Supabase migrations should be additive and reversible. Back up before destructive changes.
+- `reset-production` is destructive to non-admin content by design.
 
 ## Definition of done
 
-- No demo credentials or local-only copy in production.
-- RLS verified with automated tests.
-- Uploads persist across deployments.
-- Real calls connect between two devices or the call UI is disabled.
-- Privacy policy, terms, and age policy published.
-- Error monitoring and rate limiting active.
-- Preview smoke test and accessibility pass complete.
+- No demo login, persona switcher, seeded content, or preview labels.
+- Only the real owner profile remains after reset.
+- Public landing, login, signup, and redirect guards work.
+- A real account can sign up, complete onboarding, post, upload media, and sign out.
+- Follow/like/comment/message notifications persist.
+- Admin moderation is role-guarded.
+- No dead call UI; remote calls remain disabled until signaling/TURN exists.
+- Privacy policy, terms, and email verification are tracked as pre-broad-launch work.

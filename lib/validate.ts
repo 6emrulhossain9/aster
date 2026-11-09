@@ -3,7 +3,7 @@ import { z } from "zod";
 export const emailSchema = z.string().trim().email("Enter a valid email address.");
 export const passwordSchema = z
   .string()
-  .min(6, "Use at least 6 characters.")
+  .min(8, "Use at least 8 characters.")
   .max(72, "That password is too long.");
 
 export const signInSchema = z.object({

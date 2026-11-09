@@ -12,6 +12,10 @@ out
 test-results
 playwright-report
 FINDFRIEND-source/
+.open-next
+.wrangler
+.dev.vars
+cloudflare-env.d.ts
 
 # Local preview data and uploads
 .data/*

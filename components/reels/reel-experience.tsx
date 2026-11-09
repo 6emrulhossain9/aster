@@ -346,7 +346,7 @@ export function ReelExperience({
                     </h2>
                     {reelComments.length < reel.commentCount ? (
                       <p className="mt-0.5 font-code text-[0.52rem] uppercase tracking-[0.08em] text-faint">
-                        Latest {reelComments.length} of {formatCount(reel.commentCount)} in this preview
+                        Showing {reelComments.length} of {formatCount(reel.commentCount)} comments
                       </p>
                     ) : null}
                   </div>

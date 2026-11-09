@@ -30,7 +30,7 @@ import type {
   User,
   UserView,
 } from "@/lib/types";
-import { seededScore, truncate } from "@/lib/utils";
+import { truncate } from "@/lib/utils";
 
 /** React cache dedupes the snapshot across all queries in one request. */
 const snapshot = cache(readData);
@@ -38,6 +38,24 @@ const snapshot = cache(readData);
 export function isFollowing(data: DemoData, viewerId: string, userId: string) {
   return data.follows.some(
     (follow) => follow.followerId === viewerId && follow.followingId === userId,
+  );
+}
+
+/**
+ * Private profiles are visible to themselves and to people they have accepted
+ * as followers. Posts and media are never returned to anyone else.
+ */
+function canViewAuthorContent(
+  data: DemoData,
+  viewerId: string,
+  authorId: string,
+) {
+  if (authorId === viewerId) return true;
+  const author = data.users.find((user) => user.id === authorId);
+  if (!author?.settings.privateProfile) return true;
+  return data.follows.some(
+    (follow) =>
+      follow.followerId === viewerId && follow.followingId === authorId,
   );
 }
 
@@ -191,6 +209,7 @@ export function toPostView(
 }
 
 function visibleToViewer(data: DemoData, viewerId: string, post: Post) {
+  if (!canViewAuthorContent(data, viewerId, post.authorId)) return false;
   if (post.authorId === viewerId) return true;
   if (post.visibility === "public") return true;
   if (post.visibility === "followers") {
@@ -253,14 +272,7 @@ export async function getFeed(
     );
   }
 
-  posts.sort((a, b) => {
-    if (options.tab === "for-you" && !options.authorId) {
-      const aScore = seededScore(a.id) * 0.55 + timestampScore(a.createdAt);
-      const bScore = seededScore(b.id) * 0.55 + timestampScore(b.createdAt);
-      return bScore - aScore;
-    }
-    return b.createdAt.localeCompare(a.createdAt);
-  });
+  posts.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   if (options.limit) posts = posts.slice(0, options.limit);
   return posts.map((post) =>
@@ -268,14 +280,6 @@ export async function getFeed(
       includeComments: options.includeComments ?? false,
     }),
   );
-}
-
-function timestampScore(iso: string) {
-  const ageHours = Math.max(
-    1,
-    (Date.now() - new Date(iso).getTime()) / (60 * 60 * 1000),
-  );
-  return 1 / Math.pow(ageHours, 0.35);
 }
 
 export async function getPost(
@@ -318,6 +322,7 @@ export async function getStoryGroups(viewerId: string): Promise<StoryGroup[]> {
   const byAuthor = new Map<string, StoryView[]>();
 
   for (const story of data.stories) {
+    if (!canViewAuthorContent(data, viewerId, story.authorId)) continue;
     const author = toUserView(
       data,
       viewerId,
@@ -358,6 +363,7 @@ export async function getStoryGroups(viewerId: string): Promise<StoryGroup[]> {
 export async function getReels(viewerId: string): Promise<ReelView[]> {
   const data = await snapshot();
   return [...data.reels]
+    .filter((reel) => canViewAuthorContent(data, viewerId, reel.authorId))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map((reel) => toReelView(data, viewerId, reel));
 }
@@ -396,9 +402,9 @@ export async function getCommunities(
   viewerId: string,
 ): Promise<CommunityView[]> {
   const data = await snapshot();
-  return [...data.communities]
-    .sort((a, b) => b.baseMembers - a.baseMembers)
-    .map((community) => toCommunityView(data, viewerId, community));
+  return data.communities
+    .map((community) => toCommunityView(data, viewerId, community))
+    .sort((a, b) => b.memberCount - a.memberCount);
 }
 
 export async function getCommunityBySlug(
@@ -553,6 +559,12 @@ function buildMessageView(
         .filter((memberId) => memberId !== message.senderId)
         .map((memberId) => conversation.reads[memberId] ?? "")
     : [];
+  const receiptsEnabled = conversation
+    ? conversation.memberIds.every((memberId) => {
+        const member = data.users.find((user) => user.id === memberId);
+        return member?.settings.readReceipts ?? true;
+      })
+    : false;
   const view: MessageView = {
     ...message,
     sender: toUserView(
@@ -561,9 +573,9 @@ function buildMessageView(
       getUserOrThrow(data, message.senderId),
     ),
     mine: message.senderId === viewerId,
-    readByOthers: otherReads.every(
-      (readAt) => readAt && readAt >= message.createdAt,
-    ),
+    readByOthers:
+      receiptsEnabled &&
+      otherReads.every((readAt) => readAt && readAt >= message.createdAt),
   };
   return view;
 }
@@ -714,9 +726,29 @@ export async function getBookmarkData(viewerId: string) {
   };
 }
 
+function collectTrends(data: DemoData): Trend[] {
+  const counts = new Map<string, number>();
+  for (const post of data.posts) {
+    for (const tag of post.tags) {
+      const label = tag.trim().toLowerCase();
+      if (!label) continue;
+      counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .map(([label, posts]) => ({
+      id: `tag_${label}`,
+      label,
+      category: "Topic",
+      posts,
+      delta: 0,
+    }))
+    .sort((a, b) => b.posts - a.posts);
+}
+
 export async function getTrends(): Promise<Trend[]> {
   const data = await snapshot();
-  return [...data.trends].sort((a, b) => b.delta - a.delta);
+  return collectTrends(data);
 }
 
 export async function getNowUsers(
@@ -724,8 +756,14 @@ export async function getNowUsers(
   limit = 3,
 ): Promise<UserView[]> {
   const data = await snapshot();
+  const now = Date.now();
   return data.users
-    .filter((user) => user.id !== viewerId && Boolean(user.now))
+    .filter(
+      (user) =>
+        user.id !== viewerId &&
+        Boolean(user.now) &&
+        new Date(user.now?.expiresAt ?? 0).getTime() > now,
+    )
     .slice(0, limit)
     .map((user) => toUserView(data, viewerId, user));
 }
@@ -809,28 +847,8 @@ export async function getSearchResults(
     .slice(0, 6)
     .map((community) => toCommunityView(data, viewerId, community));
 
-  const tagCounts = new Map<string, number>();
-  for (const post of data.posts) {
-    for (const tag of post.tags) {
-      const key = tag.toLowerCase();
-      tagCounts.set(key, (tagCounts.get(key) ?? 0) + 1);
-    }
-  }
-  const tags: Trend[] = [...tagCounts.entries()]
-    .filter(([tag]) => (query ? tag.includes(query) : true))
-    .map(([tag, count]) => {
-      const known = data.trends.find((trend) => trend.label === tag);
-      return (
-        known ?? {
-          id: `tag_${tag}`,
-          label: tag,
-          category: "Topic",
-          posts: count * 127 + 340,
-          delta: Math.round(seededScore(tag) * 20),
-        }
-      );
-    })
-    .sort((a, b) => b.posts - a.posts)
+  const tags = collectTrends(data)
+    .filter((trend) => (query ? trend.label.includes(query) : true))
     .slice(0, 8);
 
   return { people, posts, communities, tags };
@@ -838,7 +856,9 @@ export async function getSearchResults(
 
 export async function getStudio(viewerId: string): Promise<StudioView> {
   const data = await snapshot();
-  const ownPosts = data.posts.filter((post) => post.authorId === viewerId);
+  const ownPosts = data.posts
+    .filter((post) => post.authorId === viewerId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const postViews = ownPosts.map((post) => toPostView(data, viewerId, post));
   const totalLikes = postViews.reduce((sum, post) => sum + post.likeCount, 0);
   const totalComments = postViews.reduce(
@@ -846,19 +866,41 @@ export async function getStudio(viewerId: string): Promise<StudioView> {
     0,
   );
   const viewer = data.users.find((user) => user.id === viewerId);
+  const followerIds = new Set(
+    data.follows
+      .filter((follow) => follow.followingId === viewerId)
+      .map((follow) => follow.followerId),
+  );
+  const followerCount = (viewer?.baseFollowers ?? 0) + followerIds.size;
+  const compact = (value: number) =>
+    new Intl.NumberFormat("en-US", { notation: "compact" }).format(value);
 
-  const labels = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
-  const chart: StudioPoint[] = labels.map((label, index) => ({
-    label,
-    value:
-      820 +
-      Math.round(seededScore(`${viewerId}-${label}`) * 1400) +
-      index * 90,
-  }));
+  const ownPostIds = new Set(ownPosts.map((post) => post.id));
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const day = new Date();
+    day.setHours(0, 0, 0, 0);
+    day.setDate(day.getDate() - (6 - index));
+    return day;
+  });
+  const chart: StudioPoint[] = days.map((day) => {
+    const start = day.getTime();
+    const end = start + 24 * 60 * 60 * 1000;
+    const value = data.comments.filter((comment) => {
+      if (comment.targetType !== "post" || !ownPostIds.has(comment.targetId)) {
+        return false;
+      }
+      const created = new Date(comment.createdAt).getTime();
+      return created >= start && created < end;
+    }).length;
+    return {
+      label: new Intl.DateTimeFormat("en-US", { weekday: "short" }).format(day),
+      value,
+    };
+  });
 
   const audienceInterestCounts = new Map<string, number>();
   for (const user of data.users) {
-    if (user.id === viewerId) continue;
+    if (!followerIds.has(user.id)) continue;
     for (const interest of user.interests) {
       audienceInterestCounts.set(
         interest,
@@ -871,47 +913,39 @@ export async function getStudio(viewerId: string): Promise<StudioView> {
     .slice(0, 5)
     .map(([label, value]) => ({
       label,
-      value: Math.round((value / Math.max(1, data.users.length - 1)) * 100),
+      value: Math.round((value / Math.max(1, followerIds.size)) * 100),
     }));
 
   return {
     stats: [
       {
-        label: "Post impressions",
-        value: Intl.NumberFormat("en-US", { notation: "compact" }).format(
-          totalLikes * 8 + 12400,
-        ),
-        change: 12.4,
-        hint: "Across posts in the last 30 days",
-      },
-      {
-        label: "Profile visits",
-        value: Intl.NumberFormat("en-US", { notation: "compact" }).format(
-          (viewer?.baseFollowers ?? 1000) / 7 + 420,
-        ),
-        change: 6.8,
-        hint: "People who opened your profile",
+        label: "Followers",
+        value: compact(followerCount),
+        change: null,
+        hint: "People following you",
       },
       {
         label: "Likes received",
-        value: Intl.NumberFormat("en-US", { notation: "compact" }).format(
-          totalLikes,
-        ),
-        change: 9.2,
-        hint: "On your original posts",
+        value: compact(totalLikes),
+        change: null,
+        hint: "On your posts",
       },
       {
         label: "Replies",
-        value: Intl.NumberFormat("en-US", { notation: "compact" }).format(
-          totalComments,
-        ),
-        change: 3.1,
-        hint: "Conversations you started",
+        value: compact(totalComments),
+        change: null,
+        hint: "Comments on your posts",
+      },
+      {
+        label: "Posts",
+        value: compact(ownPosts.length),
+        change: null,
+        hint: "Published in your studio",
       },
     ],
     chart,
     topPosts: [...postViews].sort((a, b) => b.likeCount - a.likeCount).slice(0, 3),
-    recentPosts: [...postViews].slice(0, 4),
+    recentPosts: postViews.slice(0, 4),
     audience,
   };
 }

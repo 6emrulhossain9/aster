@@ -73,8 +73,7 @@ export function AuthShell({
           <div className="mt-7 text-sm text-muted">{footer}</div>
         </div>
         <p className="mx-auto w-full max-w-[420px] font-code text-[0.55rem] uppercase leading-relaxed tracking-[0.12em] text-faint">
-          Aster local preview · {new Date().getFullYear()} · Your data stays on this
-          machine until Supabase is connected.
+          Aster · {new Date().getFullYear()} · A quieter place to be online.
         </p>
       </div>
     </main>

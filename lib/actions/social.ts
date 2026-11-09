@@ -56,6 +56,7 @@ import {
   threadSchema,
 } from "@/lib/validate";
 import type { Media, UserSettings } from "@/lib/types";
+import { isAllowedMediaUrl } from "@/lib/utils";
 
 type Failure = { ok: false; error: string };
 
@@ -354,7 +355,7 @@ export async function createReelAction(input: {
   try {
     const viewer = await requireUser();
     rateLimit(`reel:${viewer.id}`, 4, 60_000);
-    if (!input.videoUrl.startsWith("/")) {
+    if (!isAllowedMediaUrl(input.videoUrl)) {
       return fail("Upload a short video (MP4 or WebM).");
     }
     const result = await createReel(viewer.id, {
@@ -471,24 +472,6 @@ export async function sendMessageAction(input: {
   }
 }
 
-export async function logCallAction(conversationId: string, seconds: number) {
-  try {
-    const viewer = await requireUser();
-    const duration = Math.max(1, Math.round(seconds));
-    const minutes = Math.floor(duration / 60);
-    const remainder = String(duration % 60).padStart(2, "0");
-    await sendMessage(viewer.id, {
-      conversationId,
-      body: `Call preview ended · ${minutes}:${remainder}`,
-      type: "call",
-    });
-    revalidatePath(`/messages/${conversationId}`);
-    return { ok: true as const };
-  } catch (error) {
-    return fail(error);
-  }
-}
-
 export async function markConversationReadAction(conversationId: string) {
   try {
     const viewer = await requireUser();
@@ -555,13 +538,9 @@ export async function updateSettingsAction(patch: Partial<UserSettings>) {
     if (patch.theme && allowedThemes.has(patch.theme)) clean.theme = patch.theme;
     for (const key of [
       "reduceMotion",
-      "emailNotifications",
-      "pushNotifications",
       "readReceipts",
-      "onlineStatus",
       "privateProfile",
       "messageRequests",
-      "showActivity",
     ] as const) {
       if (typeof patch[key] === "boolean") clean[key] = patch[key];
     }

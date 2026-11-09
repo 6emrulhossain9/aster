@@ -4,11 +4,74 @@
 
 Aster is a warm, editorial social world: a home feed, stories, short reels, rooms with forum-style discussions, direct messages, message requests, notifications, bookmarks, creator tools, and a moderation queue — designed to feel calm rather than noisy.
 
-This repository currently runs as a **complete, interactive local preview**. It is not deployed, and it is not yet connected to a production backend.
+**Live:** https://aster.aster-social.workers.dev
 
 ---
 
-## Run it locally
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Next.js 16 App Router, React 19, TypeScript |
+| Hosting | Cloudflare Workers Free via `@opennextjs/cloudflare` |
+| Auth | Supabase Auth — email + password |
+| Database | Supabase Postgres, per-entity JSONB tables behind server-only RPCs |
+| Media | Supabase Storage bucket `media` |
+| Tests | Vitest + Playwright |
+
+No paid hosting is required. The public app runs on the free `*.workers.dev` domain.
+
+---
+
+## What is live
+
+| Area | Included |
+|---|---|
+| **Auth & onboarding** | Real signup, sign-in, sign-out, four-step onboarding, age confirmation, theme and motion preferences |
+| **Home** | Chronological For You/Following feeds, text and media posts, polls, comments and replies, likes, reposts, bookmarks, share/copy, reports |
+| **Stories** | Story rail, full-screen viewer, reactions, 24-hour expiry, image upload |
+| **Reels** | Vertical video feed, likes, saves, comments, share, reports, upload composer |
+| **Explore & search** | People, posts, rooms, and threads |
+| **Profiles & follows** | Covers, portraits, bios, links, posts/media/about tabs, followers/following, follow and Orbit (close friends) |
+| **Messages** | Direct conversations, unread state, read receipts, search, All/Unread/Requests filters, message requests, mute/read actions |
+| **Rooms** | Communities with forums, threads, replies, likes, joining/leaving, and room creation |
+| **Notifications** | Real notifications for follows, likes, comments, replies, messages, requests, and community joins; filters and read state |
+| **Bookmarks** | Saved-post collections, create/move/remove, filtering |
+| **Creator studio** | Real follower/like/reply/post counts, weekly activity, moderation queue with role guard and report actions |
+| **System** | Responsive shell, dark theme, reduced motion, toast feedback, loading/error/not-found states, image/video upload endpoint |
+
+**Deferred:** real 1:1 WebRTC calls. The fake local call UI was removed for launch, and no call button is shown.
+
+---
+
+## Architecture
+
+```
+Browser
+  │  HTTPS, Supabase auth cookies
+  ▼
+Cloudflare Worker (Next.js via OpenNext)
+  │
+  ├─ lib/actions/*        server actions, Zod validation, session checks
+  ├─ lib/demo/queries.ts  read models, privacy filtering, view builders
+  ├─ lib/demo/mutations.ts domain mutations, notifications, admin bootstrap
+  ├─ lib/demo/store.ts    aster_state / aster_apply_changes RPC adapter
+  └─ lib/supabase/*       server and browser Supabase clients
+        │
+        ▼
+Supabase
+  ├─ Auth
+  ├─ Postgres (aster_* tables, RLS, service-role-only RPCs)
+  └─ Storage (media)
+```
+
+All database access is server-side. Browser clients use only the Supabase publishable key for auth, and the `aster_*` tables have RLS enabled with direct grants revoked. Writes go through validated server actions and revision-checked RPC calls so concurrent edits cannot silently overwrite each other.
+
+See `docs/Architecture.md`, `docs/Database.md`, and `docs/Security.md`.
+
+---
+
+## Local development
 
 Requirements: Node.js 20+ (tested on Node 24).
 
@@ -19,142 +82,102 @@ npm run dev
 
 Open **http://localhost:3000**.
 
-No account or environment variables are needed.
+Create `.env.local` from `.env.example` and fill in the Supabase values. The app needs a reachable Supabase project; it does not fall back to seeded demo data.
 
-- Click **Step inside the preview** on the landing page to enter as **Maya Chen** (`@maya`).
-- Or sign in with `maya@aster.place` and any password of six or more characters.
-- The login screen lists other demo personas so you can view the app as different people.
-
-Preview data lives in `.data/aster-demo.json` and is created automatically on first run. Delete that file (or run the seed reset described below) to start over.
-
----
-
-## What is built
-
-| Area | Included |
-|---|---|
-| **Auth & onboarding** | Simulated sign in/sign up, four-step onboarding, persona switching, age confirmation, theme and motion preferences |
-| **Home** | For You/Following feeds, text and media posts, polls, comments and replies, likes, reposts, bookmarks, share/copy, reports |
-| **Stories** | Story rail, full-screen viewer with timed progress, keyboard navigation, reactions, 24-hour expiry timestamps, image upload |
-| **Reels** | Vertical video feed with keyboard navigation, likes, saves, comments, share, reports, upload composer |
-| **Explore & search** | People, posts, rooms, and threads across the demo dataset |
-| **Profiles & follows** | Covers, portraits, bios, links, posts/media/about tabs, followers/following, follow and Orbit (close friends) |
-| **Messages** | Direct and group conversations, unread state, read receipts, search, All/Unread/Requests filters, message requests, mute/read actions, new-message flow |
-| **Calls** | Local camera/microphone preview with device permission handling and call logging (remote WebRTC transport is not wired) |
-| **Rooms** | Communities with discussions, forums, threads, replies, likes, joining/leaving, and room creation |
-| **Notifications** | Filters, per-item read state, mark-all-read, unread badge |
-| **Bookmarks** | Saved-post collections, create/move/remove, filtering |
-| **Creator studio** | Dashboard stats, audience/engagement summaries, moderation queue with role guard and report actions |
-| **System** | Responsive shell, dark theme, reduced motion, toast feedback, loading/error/not-found states, local image upload endpoint |
-
-The app avoids dead buttons: every visible action either changes local preview state or clearly explains its limitation. Features that are deliberately deferred — remote calls, live streaming, group calls, end-to-end encryption — are not presented as working.
-
----
-
-## Honest status
-
-### Working in the preview
-
-- Full navigation and interactions across all routes.
-- Mutations persist to `.data/aster-demo.json` and survive server restarts.
-- Image uploads are written to `public/uploads/<userId>/` and displayed immediately.
-- In-memory rate limits protect post, comment, message, story, reel, community, thread, reply, and report actions.
-- Reports land in `/studio/moderation`; Maya is an admin persona.
-- Message requests block replies until the recipient accepts.
-
-### Deliberately simulated
-
-- **Authentication is demo auth.** No passwords are checked or stored; a seeded email/handle plus any password of six or more characters signs you in. Do not use real credentials.
-- **The data layer is a local JSON document**, not a database. It is designed for a single local demo process, not concurrent production traffic.
-- **1:1 calls are a local media preview.** `getUserMedia` is real, but media is not sent to another device. WebRTC signaling and TURN come with the Supabase production layer.
-- **Uploads on a deployed host are ephemeral** unless object storage is added. On this machine they persist in `public/uploads`.
-
-### Not built yet
-
-- Supabase Auth, Postgres schema/RLS, Storage, and Realtime.
-- Cross-device WebRTC signaling, STUN/TURN configuration, and call consent/ringing.
-- True end-to-end encryption for messages.
-- Live streaming, group calls, push notifications, email delivery.
-- Durable rate limiting, audit logs, and production observability.
-- AI moderation or recommendations. v1 moderation is deterministic and manual.
-
----
-
-## Architecture
-
-```
-app/
-  (app)/                authenticated shell and product routes
-  login/ signup/        simulated auth screens
-  onboarding/           four-step setup
-  api/upload/           local image upload endpoint
-components/             feature UI (feed, stories, reels, messages, rooms, settings…)
-lib/
-  actions/              server actions: auth, social, messaging, moderation, uploads
-  demo/                 seed data, query layer, mutation layer, atomic JSON store
-  types.ts              domain and view models
-  validate.ts           Zod schemas for every write boundary
-  session.ts            signed-in cookie helpers
-docs/                   architecture, data, security, QA, roadmap
-tests/e2e/              Playwright smoke suite
-```
-
-**Request flow:** Server Component page → `lib/demo/queries.ts` → cached JSON snapshot → rendered view model. Every write goes through a server action → Zod validation → `lib/demo/mutations.ts` → serialized, atomic file write.
-
-The production target is:
-
-```
-Browser → Vercel (Next.js) → Supabase (Auth + Postgres/RLS + Storage + Realtime)
-                          ↘ WebRTC signaling + TURN for 1:1 calls
-```
-
-Supabase is intentionally not connected yet. Adding placeholder credentials does not switch the adapter; a production data/auth layer still needs to be implemented.
-
-See `docs/Architecture.md` for detail.
-
----
-
-## Scripts
+To run the built Worker locally:
 
 ```bash
-npm run dev        # local app with hot reload
-npm run build      # production build
-npm run start      # serve the production build
-npm run lint       # ESLint
-npm run typecheck  # TypeScript, no emit
-npm run test       # Vitest unit tests
-npm run test:e2e   # Playwright smoke tests (uses Edge; starts dev server if needed)
+npm run build:worker
+npx wrangler dev --port 8787
 ```
 
-End-to-end tests assume Microsoft Edge is installed because the test config uses the `msedge` channel. Use `npx playwright install chromium` and remove `channel: "msedge"` if you prefer bundled Chromium.
+Worker-local secrets and vars go in `.dev.vars` (gitignored).
+
+For a fresh Supabase project, apply the migration and configure the owner account:
+
+```bash
+node scripts/supabase-admin.mjs migrate
+node scripts/supabase-admin.mjs configure-auth https://your-worker-url
+```
+
+Set `ASTER_ADMIN_EMAILS` to the owner email before the first sign-in. The first account created on an empty deployment also becomes an admin.
 
 ---
 
-## Demo data reset
+## Environment
 
-The authoritative seed is `lib/demo/seed.ts`. To reset a running preview:
+| Variable | Where | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Worker var | Canonical URL used for metadata and auth redirects |
+| `NEXT_PUBLIC_SUPABASE_URL` | Worker var | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Worker var | Browser auth key (safe to expose) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Worker secret | Server-only database, auth admin, and storage access |
+| `ASTER_ADMIN_EMAILS` | Worker secret | Comma-separated owner emails promoted to admin on sign-in |
 
-1. Stop the dev server.
-2. Delete `.data/aster-demo.json`.
-3. Start `npm run dev` again.
-
-A fresh seed is written automatically. Do not commit `.data/` or `public/uploads/`; both are ignored.
-
-The original Friendnet Phase 0 scaffold remains in git at commit `ea7eeb7`. `FINDFRIEND-source/` is excluded from version control and is not used by Aster.
+Never commit `.env.local`, `.env.production.local`, or `.dev.vars`.
 
 ---
 
-## Production path
+## Deploy
 
-Before this can be deployed:
+```bash
+# Set secrets once
+npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+npx wrangler secret put ASTER_ADMIN_EMAILS
 
-1. Create a fresh Supabase project (separate from Friendnet and any live data).
-2. Add the Postgres schema, RLS policies, storage buckets, and auth triggers.
-3. Implement the Supabase adapters behind the existing query/mutation interfaces.
-4. Replace demo auth with Supabase Auth and server-side session refresh.
-5. Add durable rate limiting and production object storage.
-6. Implement WebRTC signaling and TURN for real 1:1 calls.
-7. Add a privacy policy, terms, age-gate policy, and data-retention rules.
-8. Get explicit approval before deploying to Vercel.
+# Build and deploy
+npm run deploy:worker
+```
 
-Environment variables are documented in `.env.example`; they are reserved for that production integration and are not active in the current build.
+The Worker name, `*.workers.dev` domain, compatibility flags, and public vars live in `wrangler.jsonc`. Preview URLs are disabled.
+
+---
+
+## Tests
+
+```bash
+npm run lint
+npm run typecheck
+npm test -- --run
+npm run test:e2e
+```
+
+- Vitest covers formatting, handle normalization, URL safety, validation boundaries, and seed referential integrity.
+- Playwright covers the public landing/auth pages, redirect guards, and (with `ASTER_E2E_EMAIL` / `ASTER_E2E_PASSWORD`) a real signed-in navigation pass.
+- The full production QA flow was run against the Worker build with two temporary `@aster.place` accounts: signup, onboarding, post + upload, like/comment/bookmark persistence, privacy toggle, stories, communities/threads, sign-out/sign-in, follow notification, message request acceptance and reply, and the admin moderation surface.
+
+---
+
+## Production reset and admin recovery
+
+`reset-production` keeps every real account, deletes all content, all `@aster.place` QA auth users, and orphaned Storage objects:
+
+```bash
+node scripts/supabase-admin.mjs reset-production
+```
+
+If any real non-admin account exists, the command refuses to run unless you add `--force`, because it clears all content. It also refuses unless at least one `ASTER_ADMIN_EMAILS` address matches an existing auth user and profile. The real owner account (`6emrulhossain9@gmail.com`, profile `usr_a1a91824a537`) is always promoted to admin.
+
+The first profile created on an empty deployment becomes admin. Configured admin emails are re-promoted on every sign-in, so role recovery does not require direct database access.
+
+---
+
+## Known limits
+
+- **1:1 WebRTC calls are deferred.** No signaling/TURN is implemented, so no call UI is shown.
+- **Email confirmation is disabled** for launch so signups work immediately. Add email delivery and confirmation before opening to a broad audience.
+- **No password-reset or email-verification UI yet.** Admin recovery is handled through `ASTER_ADMIN_EMAILS`.
+- **No push or email notifications.** In-app notifications are real and persisted.
+- **Rate limiting is best-effort per Worker isolate**, not a durable global limiter.
+- **Media URLs are public but unguessable** (`<profileId>/<uuid>.<ext>`). Privacy filtering is enforced in queries; a private bucket with signed URLs is a future hardening step.
+- **No end-to-end encryption.** Messages use TLS plus Supabase encryption at rest.
+- **Supabase Free pauses after 7 days of inactivity.** A periodic request keeps the project awake.
+- **Privacy policy, terms, and a jurisdiction-aware age policy are not published yet.**
+
+---
+
+## Repository history
+
+- `ea7eeb7` — original FriendNet Phase 0 scaffold, preserved untouched.
+- `c4c6aab` — interactive Aster build before the production integration.
+- `FINDFRIEND-source/` is excluded from version control and is not used by Aster.

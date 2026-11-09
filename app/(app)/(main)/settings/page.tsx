@@ -18,8 +18,7 @@ import { TabLinks } from "@/components/ui/tab-links";
 import { ProfileSettingsForm } from "@/components/settings/profile-settings-form";
 import { AppearanceSettings } from "@/components/settings/appearance-settings";
 import { SettingsToggles } from "@/components/settings/settings-toggles";
-import { getAllUsers } from "@/lib/demo/queries";
-import { signOutAction, switchPersonaAction } from "@/lib/actions/auth";
+import { signOutAction } from "@/lib/actions/auth";
 import { requireOnboardedUser } from "@/lib/session";
 import { formatDate } from "@/lib/utils";
 
@@ -65,8 +64,6 @@ export default async function SettingsPage({
     ? (params.section as Section)
     : "profile";
 
-  const people = section === "account" ? await getAllUsers(user.id) : [];
-
   return (
     <div className="space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-4">
@@ -111,31 +108,21 @@ export default async function SettingsPage({
 
       {section === "notifications" ? (
         <div className="space-y-4">
-          <SettingsToggles
-            initial={user.settings}
-            items={[
-              {
-                key: "emailNotifications",
-                label: "Email notifications",
-                description:
-                  "A digest of replies, mentions, and people you follow. No noise for every like.",
-              },
-              {
-                key: "pushNotifications",
-                label: "Push notifications",
-                description:
-                  "Gentle alerts for messages, requests, and conversations that involve you.",
-              },
-            ]}
-          />
-          <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-surface/50 px-4 py-3">
-            <Bell className="mt-0.5 size-3.5 shrink-0 text-muted" />
-            <p className="text-xs leading-relaxed text-muted">
-              Delivery is simulated in this local preview. Your choices are saved to
-              the demo account and will map to real notification channels when email
-              and push providers are connected.
-            </p>
-          </div>
+          <section className="rounded-3xl border border-line bg-card p-4 shadow-card sm:p-5">
+            <div className="flex items-start gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sage-soft text-sage">
+                <Bell className="size-4" />
+              </span>
+              <div>
+                <h2 className="font-display text-xl text-ink">In-app for now</h2>
+                <p className="mt-1 max-w-lg text-xs leading-relaxed text-muted">
+                  Replies, mentions, follows, and message requests appear in your
+                  notifications tab. Email and push delivery are not enabled yet, so
+                  there is nothing else to configure here.
+                </p>
+              </div>
+            </div>
+          </section>
         </div>
       ) : null}
 
@@ -148,19 +135,7 @@ export default async function SettingsPage({
                 key: "privateProfile",
                 label: "Keep my posts private",
                 description:
-                  "People who don't follow you see only your bio, interests, and people. New follows still need your approval in production.",
-              },
-              {
-                key: "onlineStatus",
-                label: "Show when I'm online",
-                description:
-                  "A small presence dot on your profile and in messages. Turning this off hides it from everyone.",
-              },
-              {
-                key: "showActivity",
-                label: "Show my activity",
-                description:
-                  "Let people see the rooms you've joined and the conversations you've joined in.",
+                  "Only people who follow you can see your posts, stories, and media. Your bio, interests, and follower lists stay visible.",
               },
             ]}
           />
@@ -172,12 +147,8 @@ export default async function SettingsPage({
               <div>
                 <h2 className="font-display text-xl text-ink">Safety belongs here</h2>
                 <p className="mt-1 max-w-lg text-xs leading-relaxed text-muted">
-                  Reports go to a human moderation queue. Blocking, muting, and
-                  report history will live in this section once the production
-                  moderation service is connected.
-                </p>
-                <p className="mt-2 font-code text-[0.52rem] uppercase tracking-[0.08em] text-faint">
-                  Current preview · reporting is live · blocking is not yet
+                  Reports go to a human moderation queue. Blocking and muting are not
+                  available yet; use a report if something needs attention now.
                 </p>
               </div>
             </div>
@@ -206,9 +177,8 @@ export default async function SettingsPage({
           />
           <div className="rounded-2xl border border-line bg-surface/50 px-4 py-3">
             <p className="text-xs leading-relaxed text-muted">
-              Messages are encrypted in transit and at rest in production. Two-way
-              end-to-end encryption is not yet enabled; do not use this preview for
-              sensitive information.
+              Messages are encrypted in transit and at rest by Supabase. They are not
+              end-to-end encrypted, so avoid sharing sensitive information.
             </p>
           </div>
         </div>
@@ -250,41 +220,11 @@ export default async function SettingsPage({
           </section>
 
           <section className="rounded-3xl border border-line bg-card p-4 shadow-card sm:p-5">
-            <p className="eyebrow">Preview controls</p>
-            <h2 className="mt-1 font-display text-2xl text-ink">Step into another life</h2>
-            <p className="mt-1 max-w-lg text-xs leading-relaxed text-muted">
-              This is a local demo with simulated sign-in. Switch personas to see how
-              the same product feels from someone else&apos;s feed, inbox, and orbit.
-            </p>
-            <form action={switchPersonaAction} className="mt-4 flex flex-wrap items-end gap-2">
-              <label className="min-w-0 flex-1 space-y-1.5">
-                <span className="block text-[0.8rem] font-medium text-ink">
-                  Preview as
-                </span>
-                <select
-                  name="userId"
-                  defaultValue={people[0]?.id}
-                  className="h-11 w-full rounded-xl border border-line bg-surface/60 px-3 text-sm text-ink focus:border-vermilion focus:outline-none"
-                >
-                  {people.map((person) => (
-                    <option key={person.id} value={person.id}>
-                      {person.name} · @{person.handle}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <Button type="submit" variant="soft" className="h-11">
-                Switch persona
-              </Button>
-            </form>
-          </section>
-
-          <section className="rounded-3xl border border-line bg-card p-4 shadow-card sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-2xl text-ink">Session</h2>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
-                  Sign out on this device. Your demo data stays in the local store.
+                  Sign out on this device. Your session is revoked immediately.
                 </p>
               </div>
               <form action={signOutAction}>
@@ -296,7 +236,7 @@ export default async function SettingsPage({
           </section>
 
           <p className="px-1 text-center font-code text-[0.52rem] uppercase tracking-[0.08em] text-faint">
-            Aster local preview · simulated auth · no real credentials stored
+            Aster · Supabase Auth · RLS-protected data
           </p>
         </div>
       ) : null}

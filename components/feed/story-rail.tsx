@@ -170,7 +170,7 @@ function StoryComposerButton({
 
       <Modal
         title="Add to your story"
-        description="A moment for the next 24 hours. Images only in this preview."
+        description="A moment for the next 24 hours. Images only."
         open={open}
         onOpenChange={setOpen}
       >

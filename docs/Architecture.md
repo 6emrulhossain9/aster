@@ -1,75 +1,66 @@
 # Architecture
 
-Aster is a Next.js App Router application with a deliberately isolated data layer. The current local preview uses a single-file JSON store; the production target replaces that layer with Supabase without rewriting the UI.
+Aster is a Next.js 16 App Router application deployed as a Cloudflare Worker and backed by Supabase Auth, Postgres, and Storage.
 
-## Current runtime
+## Runtime
 
 ```
 Browser
-  │  Server Components + Server Actions (same-origin POSTs)
+  │  HTTPS + Supabase auth cookies
   ▼
-Next.js 16 on Node (local)
+Cloudflare Worker
+  │  Next.js 16 via @opennextjs/cloudflare
   │
-  ├─ lib/actions/*       validated write boundaries
-  ├─ lib/demo/queries    read models and view builders
-  ├─ lib/demo/mutations  domain mutations
-  ├─ lib/demo/store      cached snapshot + serialised atomic writes
-  └─ .data/aster-demo.json
+  ├─ lib/actions/*        server actions, Zod validation, session checks
+  ├─ lib/demo/queries.ts  read models, privacy filtering, view builders
+  ├─ lib/demo/mutations.ts domain mutations, notifications, admin bootstrap
+  ├─ lib/demo/store.ts    aster_state / aster_apply_changes RPC adapter
+  ├─ lib/supabase/*       server, browser, and service-role clients
+  └─ app/api/upload       validated image/video upload to Supabase Storage
+        │
+        ▼
+Supabase
+  ├─ Auth
+  ├─ Postgres (aster_* tables, RLS, service-role-only RPCs)
+  └─ Storage (bucket: media)
 ```
 
-Uploads use `POST /api/upload`, which validates type/size and writes to `public/uploads/<userId>/` for local use.
-
-### Layers
+## Layers
 
 | Layer | Responsibility |
 |---|---|
 | **Route / page** | Authentication guard, query composition, metadata, layout |
-| **View builder** | `lib/demo/queries.ts` turns raw entities into view models (counts adjusted for the current viewer, privacy filtering, comment trees) |
-| **Server action** | Session check, Zod validation, rate limiting, mutation call, revalidation, redirect/result |
-| **Domain mutation** | Business rules (e.g. message-request gating, follow/orbit toggles) |
-| **Store** | In-memory cache, atomic temp-file rename, serialised writes through a promise queue |
+| **View builder** | `lib/demo/queries.ts` turns stored entities into view models (viewer-specific counts, privacy filtering, comment trees, unread state) |
+| **Server action** | Session check, Zod validation, best-effort rate limiting, mutation call, revalidation, redirect/result |
+| **Domain mutation** | Business rules such as message-request gating, follow/orbit toggles, notification creation, admin promotion |
+| **Store** | Loads `aster_state`, applies a mutation through `aster_apply_changes`, retries on revision conflicts |
+| **Database** | Per-entity tables with a revision column; RLS enabled and direct grants revoked from browser roles |
 
-### Why a local JSON store
+## Data flow
 
-The app needed to be fully interactive before Supabase credentials existed. The JSON store makes every flow inspectable without a backend, and keeps a clean seam for a future database adapter. It is not intended for multi-user or multi-instance deployment.
+Reads call the `aster_state()` RPC with the service-role key from server-only code. The RPC returns all entity arrays plus a revision map. `lib/demo/queries.ts` builds view models without exposing the raw tables to the browser.
 
-### Freshness and persistence
+Writes mutate an in-memory snapshot and submit only the changed entities through `aster_apply_changes()`. The RPC rejects stale revisions, and `mutateData` retries with a fresh snapshot. This keeps concurrent writes from silently overwriting each other.
 
-- The store loads once per Node process and serves `structuredClone` snapshots so callers cannot mutate live state.
-- Writes are serialised through `store.queue` and persisted with `fs.writeFile` + `fs.rename`.
-- Server actions call `revalidatePath` for affected routes.
-- In-memory rate limits are process-local and reset on restart.
+Seeding and full replacement use `aster_replace_all()`, which is only exposed to the service role.
 
-## Production target
+## Sessions
 
-```
-Browser ── HTTPS ──► Vercel / Next.js
-                         │  @supabase/ssr (cookie session)
-                         ▼
-                    Supabase
-                    ├─ Auth
-                    ├─ Postgres + RLS
-                    ├─ Storage (media)
-                    └─ Realtime (messages, presence)
-                         ▲
-                         │ signaling + TURN
-                    WebRTC peers
-```
+`@supabase/ssr` stores the Supabase session in cookies. Node.js middleware refreshes it on navigation. `lib/session.ts` resolves the signed-in auth user to an Aster profile and enforces the onboarding guard.
 
-### Adapter plan
+Every Supabase Auth user is linked to exactly one profile through `aster_accounts`. New profiles are created server-side; the first profile on an empty deployment becomes admin, and emails listed in `ASTER_ADMIN_EMAILS` are promoted on sign-in.
 
-The current modules already expose the right seams:
+## Media
 
-- Replace `readData`/`mutateData` calls with repository functions backed by Supabase.
-- Keep view builders; they are pure transformations over domain rows.
-- Replace `lib/session.ts` with `@supabase/ssr` session helpers and middleware refresh.
-- Move uploads to Supabase Storage with signed URLs; keep the same client `uploadFile` contract.
-- Add Realtime subscriptions inside the messaging client for message inserts and read receipts.
-- Add a signaling table/channel plus TURN credentials for WebRTC; do not claim remote calls until this exists.
+`POST /api/upload` checks the session, validates MIME type and size, and uploads to the public `media` bucket under `<profileId>/<uuid>.<ext>`. Images are capped at 8 MB; videos at 50 MB. Next Image optimization is disabled because the Worker does not run the optimizer.
 
-### Open decisions
+## Deferred work
 
-- Durable rate limiting: Upstash Redis or Postgres-backed token buckets.
-- Media processing: Supabase image transforms vs. an external pipeline.
-- Moderation: keep deterministic rules for v1; add human review SLAs before AI classification.
-- Push notifications: Web Push vs. native wrappers.
+- Real 1:1 WebRTC calls (signaling, TURN, consent/ringing). No call UI is rendered.
+- Durable global rate limiting.
+- Realtime subscriptions (messages currently refresh on navigation/action).
+- Private media bucket with signed URLs.
+- Push/email notifications.
+- End-to-end encryption.
+
+See `docs/Database.md`, `docs/Security.md`, and `docs/Integration.md`.

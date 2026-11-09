@@ -7,10 +7,8 @@ import {
   BellOff,
   CheckCheck,
   MoreHorizontal,
-  Phone,
   UserRound,
 } from "lucide-react";
-import { CallDialog } from "@/components/messages/call-dialog";
 import {
   Dropdown,
   DropdownContent,
@@ -30,12 +28,10 @@ export function ConversationActions({
   conversationId,
   muted: initialMuted,
   other,
-  isGroup,
 }: {
   conversationId: string;
   muted: boolean;
   other?: UserView;
-  isGroup: boolean;
 }) {
   const [muted, setMuted] = React.useState(initialMuted);
   const [pending, startTransition] = React.useTransition();
@@ -77,13 +73,6 @@ export function ConversationActions({
 
   return (
     <div className="flex items-center gap-1.5">
-      {!isGroup && other ? (
-        <CallDialog
-          other={other}
-          conversationId={conversationId}
-          trigger={<Phone className="size-4" />}
-        />
-      ) : null}
       <button
         type="button"
         onClick={toggleMute}

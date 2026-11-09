@@ -29,7 +29,7 @@ export function CommentThread({
         <h2 className="font-display text-2xl text-ink">The conversation</h2>
         {hiddenCount > 0 ? (
           <p className="mt-1 font-code text-[0.55rem] uppercase tracking-[0.08em] text-faint">
-            Latest {comments.length} of {totalCount} comments in this preview
+            Showing {comments.length} of {totalCount} comments
           </p>
         ) : null}
         <CommentForm

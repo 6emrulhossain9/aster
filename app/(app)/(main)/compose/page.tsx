@@ -44,8 +44,8 @@ export default async function ComposePage({
         <Info className="mt-0.5 size-3.5 shrink-0 text-cobalt" />
         <p className="text-xs leading-relaxed text-muted">
           Posts are visible to the audience you choose. You can delete your own posts
-          at any time. In this local preview, uploaded images are stored under
-          <span className="font-code text-[0.62rem] text-ink"> public/uploads</span>.
+          at any time. Uploaded media is stored in Aster&apos;s Supabase Storage
+          bucket and served over HTTPS.
         </p>
       </div>
 

@@ -9,8 +9,10 @@ import { ToastProvider } from "@/components/ui/toast";
 import { getSessionUser } from "@/lib/session";
 import { brand } from "@/lib/brand";
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || `https://${brand.domain}`;
+
 export const metadata: Metadata = {
-  metadataBase: new URL(`https://${brand.domain}`),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Aster — Your people, in orbit.",
     template: "%s · Aster",

@@ -38,6 +38,7 @@ export default async function StudioPage() {
     : 0;
 
   const maxPoint = Math.max(1, ...studio.chart.map((point) => point.value));
+  const hasChart = studio.chart.some((point) => point.value > 0);
 
   return (
     <div className="space-y-5">
@@ -75,10 +76,10 @@ export default async function StudioPage() {
 
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="sage">
-          <CalendarDays className="size-2.5" /> last 30 days
+          <CalendarDays className="size-2.5" /> last 7 days
         </Badge>
         <span className="font-code text-[0.54rem] uppercase tracking-[0.08em] text-faint">
-          local demo analytics · generated from your activity
+          calculated from live activity
         </span>
       </div>
 
@@ -92,20 +93,22 @@ export default async function StudioPage() {
               <span className="flex size-8 items-center justify-center rounded-full bg-surface text-muted">
                 {STAT_ICONS[index] ?? STAT_ICONS[0]}
               </span>
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-code text-[0.52rem] uppercase tracking-[0.06em]",
-                  stat.change >= 0
-                    ? "bg-sage-soft text-sage"
-                    : "bg-vermilion-soft text-vermilion",
-                )}
-              >
-                <TrendingUp
-                  className={cn("size-2.5", stat.change < 0 && "rotate-180")}
-                />
-                {stat.change >= 0 ? "+" : ""}
-                {stat.change}%
-              </span>
+              {stat.change !== null ? (
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-code text-[0.52rem] uppercase tracking-[0.06em]",
+                    stat.change >= 0
+                      ? "bg-sage-soft text-sage"
+                      : "bg-vermilion-soft text-vermilion",
+                  )}
+                >
+                  <TrendingUp
+                    className={cn("size-2.5", stat.change < 0 && "rotate-180")}
+                  />
+                  {stat.change >= 0 ? "+" : ""}
+                  {stat.change}%
+                </span>
+              ) : null}
             </div>
             <p className="mt-4 font-display text-[2rem] leading-none text-ink">
               {stat.value}
@@ -123,30 +126,35 @@ export default async function StudioPage() {
           <div className="flex items-end justify-between gap-3">
             <div>
               <p className="eyebrow">Reach</p>
-              <h2 className="mt-1 font-display text-2xl text-ink">A week of attention</h2>
+              <h2 className="mt-1 font-display text-2xl text-ink">A week of replies</h2>
             </div>
             <span className="font-code text-[0.52rem] uppercase tracking-[0.08em] text-faint">
-              impressions / day
+              replies / day
             </span>
           </div>
-          <div className="mt-7 flex h-40 items-end gap-2 sm:gap-3">
-            {studio.chart.map((point) => (
-              <div key={point.label} className="group flex h-full flex-1 flex-col justify-end gap-2">
-                <div
-                  className="relative w-full rounded-t-lg bg-gradient-to-t from-vermilion/70 to-vermilion/25 transition-colors group-hover:from-vermilion group-hover:to-vermilion/40"
-                  style={{ height: `${Math.max(10, (point.value / maxPoint) * 100)}%` }}
-                  title={`${point.label}: ${point.value.toLocaleString("en-US")}`}
-                />
-                <span className="text-center font-code text-[0.5rem] uppercase tracking-[0.06em] text-faint">
-                  {point.label}
-                </span>
-              </div>
-            ))}
-          </div>
+          {hasChart ? (
+            <div className="mt-7 flex h-40 items-end gap-2 sm:gap-3">
+              {studio.chart.map((point) => (
+                <div key={point.label} className="group flex h-full flex-1 flex-col justify-end gap-2">
+                  <div
+                    className="relative w-full rounded-t-lg bg-gradient-to-t from-vermilion/70 to-vermilion/25 transition-colors group-hover:from-vermilion group-hover:to-vermilion/40"
+                    style={{ height: `${Math.max(10, (point.value / maxPoint) * 100)}%` }}
+                    title={`${point.label}: ${point.value.toLocaleString("en-US")}`}
+                  />
+                  <span className="text-center font-code text-[0.5rem] uppercase tracking-[0.06em] text-faint">
+                    {point.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-7 rounded-2xl border border-dashed border-line px-4 py-10 text-center text-xs leading-relaxed text-muted">
+              No replies yet. When someone joins the conversation under your posts,
+              the week will fill in here.
+            </p>
+          )}
           <p className="mt-3 border-t border-line pt-2.5 text-[0.68rem] leading-relaxed text-muted">
-            Impressions count each time a post or profile appears on someone&apos;s
-            screen. These numbers are shaped by the local demo data until event
-            collection is connected.
+            Replies on your posts, counted by day. No estimated or simulated numbers.
           </p>
         </section>
 
@@ -282,8 +290,8 @@ export default async function StudioPage() {
       </section>
 
       <p className="rounded-2xl border border-line bg-surface/50 px-4 py-3 text-center font-code text-[0.52rem] uppercase tracking-[0.08em] text-faint">
-        Studio data is local and private to this preview · production analytics arrive
-        with the Supabase event pipeline
+        Studio counts are calculated directly from activity in Aster · impression
+        tracking is not enabled yet
       </p>
     </div>
   );

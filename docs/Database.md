@@ -1,56 +1,71 @@
 # Data model
 
-The preview stores one JSON document described by `lib/types.ts` and seeded by `lib/demo/seed.ts`. The conceptual model maps directly to a future Postgres schema.
+Aster stores domain entities in per-entity JSONB tables. Each row has a stable key, a JSONB `data` document, and a revision used for optimistic concurrency. The browser never queries these tables directly.
 
-## Entities
+Migration: `supabase/migrations/0001_aster.sql`.
 
-| Entity | Key relationships |
+## Tables
+
+| Table | Entity |
 |---|---|
-| `User` | Settings, Now presence, base counts, role (`member` / `admin`) |
-| `Follow` | `followerId` → `followingId`, optional `orbit` flag |
-| `Post` | Author, optional community, media, poll, visibility, liked/reposted/bookmarked user lists |
-| `Comment` | Author, target (`post` / `reel`), optional parent comment |
-| `PollOption` / `PollVote` | One vote per user per poll |
-| `Story` | Author, media, caption, expiry, viewers, reactions |
-| `Reel` | Author, video, poster, audio label, likes/saves/comments |
-| `Community` | Member IDs, moderator IDs, forums, category, visibility |
-| `Forum` | Belongs to a community |
-| `Thread` | Community + forum, author, pinned/solved, views, last activity |
-| `ThreadReply` | Thread, author, likes |
-| `Conversation` | Direct or group; members, per-user read timestamps, muted users, optional `requestFor` |
-| `Message` | Conversation, sender, body/type, optional call metadata |
-| `Notification` | Recipient, actor, type, target, read state, optional href |
-| `BookmarkCollection` / `BookmarkEntry` | User-owned collections; entry links a post to an optional collection |
-| `Report` | Reporter, target type/id, reason, detail, status, resolution metadata |
+| `aster_meta` | Store version |
+| `aster_users` | Profiles, settings, roles, presence |
+| `aster_accounts` | Auth user ↔ profile link |
+| `aster_follows` | Follower → following, optional Orbit flag |
+| `aster_posts` | Posts, media, poll, visibility, likes/reposts/bookmarks |
+| `aster_comments` | Post/reel comments and replies |
+| `aster_stories` | Stories, expiry, viewers, reactions |
+| `aster_reels` | Reels, likes, saves, comments |
+| `aster_communities` | Communities, forums, moderators, members |
+| `aster_threads` | Community threads |
+| `aster_thread_replies` | Thread replies and likes |
+| `aster_conversations` | Direct conversations, members, reads, mute, request state |
+| `aster_messages` | Messages |
+| `aster_notifications` | Recipient, actor, type, target, read state |
+| `aster_collections` | Bookmark collections |
+| `aster_bookmark_entries` | Post ↔ collection entries |
+| `aster_trends` | Trend labels and counts |
+| `aster_poll_votes` | One vote per user per post |
+| `aster_reports` | Reports and moderation resolution |
+
+## RPCs
+
+| RPC | Access | Purpose |
+|---|---|---|
+| `aster_state()` | service role | Returns all entity arrays plus revisions |
+| `aster_apply_changes(p_changes, p_revisions)` | service role | Applies changed rows and rejects stale revisions |
+| `aster_replace_all(p_data)` | service role | Replaces the full dataset (seed/reset only) |
+| `aster_profile_for_auth(p_auth_id)` | service role | Resolves or creates the profile link |
+| `aster_link_account(...)` | service role | Links an auth user to a profile |
+
+RLS is enabled on every `aster_*` table, and `anon`/`authenticated` grants are revoked. Only the service-role key can call the RPCs. This keeps authorization inside validated server actions rather than trusting browser clients.
 
 ## View models
 
-`lib/demo/queries.ts` builds typed views (`PostView`, `ThreadView`, `ConversationView`, `UserView`, etc.). View models add:
+`lib/demo/queries.ts` builds typed views (`PostView`, `ThreadView`, `ConversationView`, `UserView`, etc.) with:
 
-- Viewer-specific flags (`liked`, `isFollowing`, `bookmarked`, `pollVote`).
-- Adjusted counts from seed base counts plus live interactions.
+- Viewer-specific flags (`liked`, `isFollowing`, `bookmarked`, poll vote).
+- Counts from stored base values plus live interactions.
 - Nested comment replies.
-- Privacy checks for profile content.
+- Private-profile and Orbit visibility checks.
 - `nowActive` based on expiry.
+- Unread notification and conversation counts.
 
-## Seed strategy
+## Concurrency
 
-`lib/demo/seed.ts` (seed version `2`) builds fixed IDs and relative timestamps at process start. Base counts create a populated feel for likes, followers, members, views, comments, and replies. The conversation `conv_luca_request` demonstrates message-request gating for the default user.
+`mutateData` retries when `aster_apply_changes` reports a revision conflict. Each retry reloads state and re-applies the mutation, so concurrent likes, follows, and messages do not overwrite one another.
 
-Because the store validates `version === 2`, changing the seed shape requires bumping the version; stale files are replaced with a fresh seed.
+## Production rules
 
-## Production schema requirements
+- Never expose the `aster_*` tables or service-role key to the browser.
+- Keep writes behind server actions and Zod validation.
+- Use `reset-production` rather than `seed` on the live deployment.
+- Media lives in Storage, not in Postgres.
 
-When moving to Postgres:
+## Reset
 
-- Use UUID primary keys and `created_at timestamptz` defaults.
-- Enable RLS on every table. Reads should be scoped to membership, visibility, and blocks.
-- Enforce one vote/reaction/bookmark per user with unique constraints.
-- Store message requests explicitly (`request_for` / `status`) and enforce reply rules in policy, not only UI.
-- Index feed queries by `(created_at desc, id)`, conversation reads by `(conversation_id, created_at)`, and notifications by `(user_id, read, created_at desc)`.
-- Keep comment counts as derived aggregates or transactional counters; do not trust client counts.
-- Add a moderation audit table for report transitions.
-- Store media metadata separately from private content; use signed URLs.
-- Add retention jobs for expired stories, deleted posts, and call logs.
+```bash
+node scripts/supabase-admin.mjs reset-production
+```
 
-No production migration file is committed yet. The prior Friendnet migration was intentionally removed from the working tree; the original scaffold is preserved at commit `ea7eeb7`.
+The command preserves every real account, promotes profiles matching `ASTER_ADMIN_EMAILS`, deletes all content, removes `@aster.place` QA auth users, repairs account links, and purges storage folders that do not belong to a kept profile. It refuses to run if no configured admin profile can be found, and requires `--force` when a real non-admin account would lose content.

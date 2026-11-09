@@ -312,7 +312,7 @@ export default async function MessagesPage({
         <BellOff className="mt-0.5 size-3.5 shrink-0 text-muted" />
         <p className="text-xs leading-relaxed text-muted">
           Messages from people you don&apos;t follow arrive as requests. You choose
-          what to open. Read receipts and online status can be changed in{" "}
+          what to open. Read receipts and message requests can be changed in{" "}
           <Link href="/settings" className="text-cobalt hover:underline">
             Settings
           </Link>

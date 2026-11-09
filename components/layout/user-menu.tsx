@@ -80,7 +80,7 @@ export function UserMenu({
         </DropdownItem>
         <div className="mt-1 rounded-xl bg-surface px-3 py-2">
           <p className="font-code text-[0.55rem] uppercase tracking-[0.12em] text-faint">
-            Local preview · theme {theme}
+            Theme · {theme}
           </p>
         </div>
       </DropdownContent>
