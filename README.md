@@ -142,6 +142,18 @@ node scripts/supabase-admin.mjs configure-auth https://your-worker-url
 
 Supabase's free tier uses a shared mailer with a low hourly limit, and email templates can only be edited after you configure custom SMTP. For a real audience, add SMTP in Supabase Auth settings.
 
+### Changing the public URL
+
+`NEXT_PUBLIC_SITE_URL` is the canonical origin for metadata, auth redirects, and confirmation links. Change it in one step:
+
+```bash
+node scripts/set-site-url.mjs https://your-new-origin
+```
+
+The script rewrites `wrangler.jsonc`, the local env files, the docs, and Supabase's `site_url` / redirect allow list; pass `--skip-auth` to leave Supabase alone. Then redeploy with `npm run deploy:worker`.
+
+A `workers.dev` address is always `<worker-name>.<account-subdomain>.workers.dev`. The account subdomain is changed in the Cloudflare dashboard (Workers & Pages → **Change** next to "Your subdomain"), not by `wrangler`; the API's create-only `PUT` rejects renames with error 10036.
+
 ---
 
 ## Tests
