@@ -1,13 +1,21 @@
-name: CI
+name: Verify
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build-and-check:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +30,5 @@ jobs:
       - run: npm run typecheck
       - run: npm run test
       - run: npm run build
-
-  # Deployment is handled by Vercel's native GitHub integration once the
-  # project is connected. Supabase credentials are added in Vercel Project
-  # Settings during the production integration phase.
+        env:
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000

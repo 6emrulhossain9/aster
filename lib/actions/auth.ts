@@ -16,13 +16,35 @@ import {
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabase } from "@/lib/supabase/server";
 import {
+  emailSchema,
   onboardingSchema,
   passwordSchema,
   signInSchema,
   signUpSchema,
 } from "@/lib/validate";
 
-export type AuthState = { error?: string };
+export type AuthState = {
+  error?: string;
+  notice?: string;
+  unconfirmed?: boolean;
+  email?: string;
+};
+
+function siteUrl() {
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(
+    /\/$/,
+    "",
+  );
+}
+
+function confirmationUrl() {
+  return `${siteUrl()}/auth/callback?next=/onboarding`;
+}
+
+function isUnconfirmedError(message: string | undefined) {
+  const text = message?.toLowerCase() ?? "";
+  return text.includes("not confirmed") || text.includes("confirm your email");
+}
 
 
 export async function signInAction(
@@ -70,6 +92,14 @@ export async function signInAction(
     password: parsed.data.password,
   });
   if (error || !data.user) {
+    if (isUnconfirmedError(error?.message)) {
+      return {
+        error:
+          "Your email is not confirmed yet. Open the link we sent you, then sign in.",
+        unconfirmed: true,
+        email,
+      };
+    }
     return { error: "That email and password do not match. Try again." };
   }
 
@@ -115,23 +145,34 @@ export async function signUpAction(
     password: parsed.data.password,
     options: {
       data: { name: parsed.data.name },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/login`,
+      emailRedirectTo: confirmationUrl(),
     },
   });
 
   if (error) {
+    const message = error.message.toLowerCase();
+    if (message.includes("already")) {
+      return {
+        error: "An account with that email already exists. Sign in instead.",
+      };
+    }
+    if (error.status === 429 || message.includes("rate limit")) {
+      return {
+        error:
+          "Too many confirmation emails were sent recently. Wait a few minutes and try again.",
+      };
+    }
     return {
-      error: error.message.toLowerCase().includes("already")
-        ? "An account with that email already exists. Sign in instead."
-        : "We could not create that account. Check your details and try again.",
+      error:
+        "We could not create that account. Check your details and try again.",
     };
   }
   if (!data.user) return { error: "We could not create that account. Try again." };
 
   if (!data.session) {
     return {
-      error:
-        "Check your inbox to confirm your email, then sign in.",
+      notice: `We sent a confirmation link to ${parsed.data.email}. Open it to finish creating your account, then sign in.`,
+      email: parsed.data.email,
     };
   }
 
@@ -147,6 +188,38 @@ export async function signUpAction(
   }
 
   redirect("/onboarding");
+}
+
+export async function resendConfirmationAction(
+  _previous: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const parsed = emailSchema.safeParse(formData.get("email"));
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Enter a valid email." };
+  }
+  if (!isSupabaseConfigured()) {
+    return { error: "Email confirmation is not available in local mode." };
+  }
+
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: parsed.data,
+    options: { emailRedirectTo: confirmationUrl() },
+  });
+
+  if (error && error.status === 429) {
+    return {
+      error: "Too many confirmation emails were requested. Wait a few minutes.",
+    };
+  }
+
+  // Do not reveal whether the address exists or is already confirmed.
+  return {
+    notice: `If ${parsed.data} is waiting for confirmation, a new link is on its way. Check your inbox and spam folder.`,
+    email: parsed.data,
+  };
 }
 
 export async function signOutAction() {

@@ -7,9 +7,21 @@ import { getSessionUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; confirmed?: string }>;
+}) {
   const session = await getSessionUser();
   if (session) redirect(session.onboardedAt ? "/home" : "/onboarding");
+
+  const params = await searchParams;
+  const initialNotice =
+    params.confirmed !== undefined
+      ? "Your email is confirmed. Sign in to continue."
+      : params.error === "confirmation"
+        ? "We could not finish that confirmation link. If you already confirmed your email, sign in below; otherwise resend a new link."
+        : undefined;
 
   return (
     <AuthShell
@@ -31,7 +43,7 @@ export default async function LoginPage() {
         </span>
       }
     >
-      <SignInForm />
+      <SignInForm initialNotice={initialNotice} />
     </AuthShell>
   );
 }

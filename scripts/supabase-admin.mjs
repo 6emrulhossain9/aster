@@ -9,6 +9,7 @@
  *   node scripts/supabase-admin.mjs link-accounts
  *   node scripts/supabase-admin.mjs reset-production [--force]
  *   node scripts/supabase-admin.mjs configure-auth [site-url]
+ *   node scripts/supabase-admin.mjs set-email-confirmation <on|off>
  *
  * Reads .env.local from the repository root. Never prints secret values.
  */
@@ -393,9 +394,35 @@ if (command === "migrate") {
     throw new Error(`Could not update auth config (${response.status}): ${text.slice(0, 1200)}`);
   }
   console.log(`auth site_url and allow list now point at ${siteUrl}`);
+} else if (command === "set-email-confirmation") {
+  const mode = (process.argv[3] ?? "").toLowerCase();
+  if (mode !== "on" && mode !== "off") {
+    throw new Error(
+      "Usage: node scripts/supabase-admin.mjs set-email-confirmation <on|off>",
+    );
+  }
+  const response = await fetch(
+    `https://api.supabase.com/v1/projects/${projectRef}/config/auth`,
+    {
+      method: "PATCH",
+      headers: authHeaders(),
+      body: JSON.stringify({ mailer_autoconfirm: mode === "off" }),
+    },
+  );
+  const text = await response.text();
+  if (!response.ok) {
+    throw new Error(
+      `Could not update email confirmation (${response.status}): ${text.slice(0, 1200)}`,
+    );
+  }
+  console.log(
+    mode === "on"
+      ? "email confirmation enabled: new accounts must click the link before signing in"
+      : "email confirmation disabled: new accounts are signed in immediately",
+  );
 } else {
   console.log(
-    "Usage: node scripts/supabase-admin.mjs <migrate|seed|create-demo-auth|link-accounts|reset-production [--force]|configure-auth [site-url]>",
+    "Usage: node scripts/supabase-admin.mjs <migrate|seed|create-demo-auth|link-accounts|reset-production [--force]|configure-auth [site-url]|set-email-confirmation <on|off>>",
   );
   process.exitCode = 1;
 }

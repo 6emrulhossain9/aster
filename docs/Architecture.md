@@ -48,6 +48,8 @@ Seeding and full replacement use `aster_replace_all()`, which is only exposed to
 
 `@supabase/ssr` stores the Supabase session in cookies. Node.js middleware refreshes it on navigation. `lib/session.ts` resolves the signed-in auth user to an Aster profile and enforces the onboarding guard.
 
+New accounts confirm their email through Supabase. The default confirmation link redirects to `/auth/callback`, which exchanges the PKCE code for a session; templates that use `{{ .TokenHash }}` can target `/auth/confirm` instead, which verifies the OTP server-side. Both routes then create the profile and send the user to onboarding.
+
 Every Supabase Auth user is linked to exactly one profile through `aster_accounts`. New profiles are created server-side; the first profile on an empty deployment becomes admin, and emails listed in `ASTER_ADMIN_EMAILS` are promoted on sign-in.
 
 ## Media

@@ -7,6 +7,7 @@ Aster is live at https://aster.aster-social.workers.dev. This document describes
 | Area | Implementation |
 |---|---|
 | Authentication | Supabase Auth, email + password, HTTP-only session cookies via `@supabase/ssr` |
+| Email verification | New accounts must confirm their email; `/auth/callback` and `/auth/confirm` exchange the emailed token for a session and can resend links from sign-in |
 | Authorization | Server actions verify the session; `aster_*` tables have RLS enabled and direct grants revoked |
 | Database access | All reads/writes use server-only RPCs with the service-role key; the browser only sees the publishable key |
 | Input validation | Zod schemas at every server-action boundary (`lib/validate.ts`) |
@@ -22,8 +23,8 @@ Aster is live at https://aster.aster-social.workers.dev. This document describes
 
 ## Explicit limitations
 
-1. **Email confirmation is disabled** for launch. Signups work immediately; add verified email delivery before broad public opening.
-2. **No password-reset or email-verification UI yet.** Admin recovery is handled by the owner allowlist.
+1. **Email confirmation is required.** New accounts cannot sign in until they click the link Supabase emails. Free-tier projects use Supabase's shared mailer, which is rate-limited; configure custom SMTP for reliable delivery.
+2. **No password-reset UI yet.** Confirmation emails can be resent from the sign-in page. Admin recovery is handled by the owner allowlist.
 3. **No end-to-end encryption.** Messages are encrypted in transit and at rest by Supabase, but the server can read them.
 4. **Remote calls do not exist.** The fake call UI and call logging were removed; no call button is rendered.
 5. **Rate limiting is per Worker isolate**, not a durable global limiter.
@@ -42,6 +43,7 @@ Reports store target type/id, reason, optional detail, reporter, status (`open`,
 ## Before broad public launch
 
 - Enable email confirmation and password reset.
+- Configure custom SMTP so confirmation mail is reliable and templates are editable.
 - Publish privacy policy, terms, and an age policy.
 - Move media to a private bucket with signed URLs.
 - Add CSP/HSTS/security headers.

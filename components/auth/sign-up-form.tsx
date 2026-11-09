@@ -86,6 +86,14 @@ export function SignUpForm() {
           {state.error}
         </p>
       ) : null}
+      {state.notice ? (
+        <p
+          role="status"
+          className="rounded-xl border border-cobalt/25 bg-cobalt-soft px-3.5 py-2.5 text-xs leading-relaxed text-cobalt"
+        >
+          {state.notice}
+        </p>
+      ) : null}
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         {pending ? <Loader2 className="size-4 animate-spin" /> : null}
         {pending ? "Finding your corner…" : "Create your account"}

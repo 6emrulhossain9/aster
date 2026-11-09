@@ -27,7 +27,7 @@ No paid hosting is required. The public app runs on the free `*.workers.dev` dom
 
 | Area | Included |
 |---|---|
-| **Auth & onboarding** | Real signup, sign-in, sign-out, four-step onboarding, age confirmation, theme and motion preferences |
+| **Auth & onboarding** | Real signup with email confirmation, sign-in, sign-out, four-step onboarding, age confirmation, theme and motion preferences |
 | **Home** | Chronological For You/Following feeds, text and media posts, polls, comments and replies, likes, reposts, bookmarks, share/copy, reports |
 | **Stories** | Story rail, full-screen viewer, reactions, 24-hour expiry, image upload |
 | **Reels** | Vertical video feed, likes, saves, comments, share, reports, upload composer |
@@ -131,6 +131,17 @@ npm run deploy:worker
 
 The Worker name, `*.workers.dev` domain, compatibility flags, and public vars live in `wrangler.jsonc`. Preview URLs are disabled.
 
+### Email confirmation
+
+New accounts must confirm their email before signing in. The flow uses the default Supabase confirmation email, which redirects to `/auth/callback`; custom templates can point at `/auth/confirm` instead.
+
+```bash
+node scripts/supabase-admin.mjs set-email-confirmation on
+node scripts/supabase-admin.mjs configure-auth https://your-worker-url
+```
+
+Supabase's free tier uses a shared mailer with a low hourly limit, and email templates can only be edited after you configure custom SMTP. For a real audience, add SMTP in Supabase Auth settings.
+
 ---
 
 ## Tests
@@ -165,8 +176,8 @@ The first profile created on an empty deployment becomes admin. Configured admin
 ## Known limits
 
 - **1:1 WebRTC calls are deferred.** No signaling/TURN is implemented, so no call UI is shown.
-- **Email confirmation is disabled** for launch so signups work immediately. Add email delivery and confirmation before opening to a broad audience.
-- **No password-reset or email-verification UI yet.** Admin recovery is handled through `ASTER_ADMIN_EMAILS`.
+- **Email confirmation is on.** New accounts must click the link Supabase emails before they can sign in. The free tier uses Supabase's shared mailer, which is rate-limited (a few messages per hour) and only suitable for a small audience. Add a custom SMTP provider for reliable delivery.
+- **No password-reset UI yet.** Admin recovery is handled through `ASTER_ADMIN_EMAILS`.
 - **No push or email notifications.** In-app notifications are real and persisted.
 - **Rate limiting is best-effort per Worker isolate**, not a durable global limiter.
 - **Media URLs are public but unguessable** (`<profileId>/<uuid>.<ext>`). Privacy filtering is enforced in queries; a private bucket with signed URLs is a future hardening step.

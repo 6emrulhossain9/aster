@@ -5,13 +5,17 @@ import { useActionState, useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
-import { signInAction, type AuthState } from "@/lib/actions/auth";
+import { signInAction, resendConfirmationAction, type AuthState } from "@/lib/actions/auth";
 
-export function SignInForm() {
+export function SignInForm({ initialNotice }: { initialNotice?: string }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(
     signInAction,
-    {},
+    initialNotice ? { notice: initialNotice } : {},
   );
+  const [resendState, resendAction, resendPending] = useActionState<
+    AuthState,
+    FormData
+  >(resendConfirmationAction, {});
   const [showPassword, setShowPassword] = useState(false);
 
   return (
@@ -48,6 +52,14 @@ export function SignInForm() {
           </button>
         </div>
       </Field>
+      {state.notice ? (
+        <p
+          role="status"
+          className="rounded-xl border border-cobalt/25 bg-cobalt-soft px-3.5 py-2.5 text-xs leading-relaxed text-cobalt"
+        >
+          {state.notice}
+        </p>
+      ) : null}
       {state.error ? (
         <p
           role="alert"
@@ -55,6 +67,37 @@ export function SignInForm() {
         >
           {state.error}
         </p>
+      ) : null}
+      {state.unconfirmed ? (
+        <form action={resendAction} className="space-y-2">
+          <input type="hidden" name="email" value={state.email ?? ""} />
+          <Button
+            type="submit"
+            variant="outline"
+            size="sm"
+            className="w-full"
+            disabled={resendPending}
+          >
+            {resendPending ? <Loader2 className="size-4 animate-spin" /> : null}
+            {resendPending ? "Resending…" : "Resend confirmation email"}
+          </Button>
+          {resendState.error ? (
+            <p
+              role="alert"
+              className="rounded-xl border border-vermilion/20 bg-vermilion-soft px-3.5 py-2.5 text-xs leading-relaxed text-vermilion-deep"
+            >
+              {resendState.error}
+            </p>
+          ) : null}
+          {resendState.notice ? (
+            <p
+              role="status"
+              className="rounded-xl border border-cobalt/25 bg-cobalt-soft px-3.5 py-2.5 text-xs leading-relaxed text-cobalt"
+            >
+              {resendState.notice}
+            </p>
+          ) : null}
+        </form>
       ) : null}
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         {pending ? <Loader2 className="size-4 animate-spin" /> : null}

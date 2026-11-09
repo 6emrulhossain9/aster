@@ -27,7 +27,7 @@ $env:PLAYWRIGHT_BASE_URL='http://127.0.0.1:8787'; npx playwright test tests/e2e/
 The full launch QA used two temporary `@aster.place` accounts and covered:
 
 - [x] Landing has no preview/demo entry.
-- [x] Signup → onboarding (profile, interests, people, finish) → home.
+- [x] Signup → confirmation email link → onboarding (profile, interests, people, finish) → home.
 - [x] Text + image post; uploaded media returns 200.
 - [x] Like, comment, and bookmark persist after reload.
 - [x] Explore/search and public profile render real data.
@@ -47,7 +47,9 @@ The full launch QA used two temporary `@aster.place` accounts and covered:
 $env:PLAYWRIGHT_BASE_URL='https://aster.aster-social.workers.dev'; npx playwright test tests/e2e/smoke.spec.ts
 ```
 
-Then verify a real signup, onboarding, post, and sign-out against the deployed Worker, and run `reset-production` afterward.
+Then verify a real signup, email confirmation, onboarding, post, and sign-out against the deployed Worker, and run `reset-production` afterward.
+
+Email confirmation is on in production. For automated passes, either generate a link with the Supabase admin `generate_link` API and open `/auth/confirm?token_hash=...&type=signup`, or run `node scripts/supabase-admin.mjs set-email-confirmation off`, complete the pass, and turn it back on.
 
 ## Manual browser pass
 
