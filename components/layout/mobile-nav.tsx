@@ -39,6 +39,7 @@ export function MobileNav({
         ))}
         <Link
           href="/compose"
+          prefetch
           className="mx-auto -mt-5 flex size-12 items-center justify-center rounded-full bg-vermilion text-white shadow-[0_12px_24px_-10px_rgba(200,69,39,0.7)] transition-transform active:scale-95"
           aria-label="Create a post"
         >

@@ -19,6 +19,7 @@ export function Sidebar({
       </div>
       <Link
         href="/compose"
+        prefetch
         className="mt-7 flex h-11 items-center justify-center gap-2 rounded-full bg-vermilion px-5 text-sm font-medium text-[#fffaf3] shadow-[0_8px_20px_-12px_rgba(200,69,39,0.65)] transition-colors hover:bg-vermilion-deep"
       >
         <Plus className="size-4" />
