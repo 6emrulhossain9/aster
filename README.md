@@ -167,6 +167,7 @@ npm run test:e2e
 
 - Vitest covers formatting, handle normalization, URL safety, validation boundaries, and seed referential integrity.
 - Playwright covers the public landing/auth pages, redirect guards, and (with `ASTER_E2E_EMAIL` / `ASTER_E2E_PASSWORD`) a real signed-in navigation pass.
+- `npm run optimize:images` recompresses the bundled demo photography; run it only when adding large images.
 - The full production QA flow was run against the Worker build with two temporary `@aster.place` accounts: signup, onboarding, post + upload, like/comment/bookmark persistence, privacy toggle, stories, communities/threads, sign-out/sign-in, follow notification, message request acceptance and reply, and the admin moderation surface.
 
 ---
@@ -194,6 +195,7 @@ The first profile created on an empty deployment becomes admin. Configured admin
 - **Rate limiting is best-effort per Worker isolate**, not a durable global limiter.
 - **Media URLs are public but unguessable** (`<profileId>/<uuid>.<ext>`). Privacy filtering is enforced in queries; a private bucket with signed URLs is a future hardening step.
 - **No end-to-end encryption.** Messages use TLS plus Supabase encryption at rest.
+- **CI is parked.** GitHub refuses to start jobs for this account ("recent account payments have failed or your spending limit needs to be increased"), so `Verify` is manual-dispatch only. Fix Settings → Billing and plans → Actions, then restore the `push` and `pull_request` triggers in `.github/workflows/verify.yml`. Deploys are manual (`npm run deploy:worker`) until then.
 - **Supabase Free pauses after 7 days of inactivity.** A periodic request keeps the project awake.
 - **Privacy policy, terms, and a jurisdiction-aware age policy are not published yet.**
 

@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { getSessionUser } from "@/lib/session";
 import { brand } from "@/lib/brand";
+import { isSupabaseConfigured, supabaseUrl } from "@/lib/supabase/config";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || `https://${brand.domain}`;
 
@@ -64,6 +65,9 @@ export default async function RootLayout({
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {isSupabaseConfigured() ? (
+          <link rel="preconnect" href={supabaseUrl()} crossOrigin="" />
+        ) : null}
       </head>
       <body className="antialiased">
         <ThemeProvider

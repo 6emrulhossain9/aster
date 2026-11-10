@@ -17,6 +17,14 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ["lucide-react"],
+    // Dynamic routes (every signed-in page) are dynamic by definition, so by
+    // default nothing is reused client-side after a navigation. Keeping recent
+    // page segments for a short window makes tab switching instant instead of
+    // re-rendering the page on the Worker every time.
+    staleTimes: {
+      dynamic: 60,
+      static: 300,
+    },
   },
 };
 

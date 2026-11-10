@@ -23,20 +23,27 @@ const getCachedSessionUser = cache(async (): Promise<User | null> => {
   }
 
   const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
+  // `getClaims()` verifies the JWT signature against the project's cached JWKS
+  // instead of calling the Auth server on every request. It still refreshes an
+  // expired session, so this remains the authoritative identity check.
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (error || !claims?.sub) return null;
+
+  const authUser = {
+    id: claims.sub,
+    email: typeof claims.email === "string" ? claims.email : null,
+    user_metadata: (claims.user_metadata ?? null) as Record<string, unknown> | null,
+  };
 
   const profile = await adminRpc<User>("aster_profile_for_auth", {
-    p_auth_id: user.id,
+    p_auth_id: authUser.id,
   });
   if (profile.error) return null;
   if (profile.data) return profile.data;
 
   try {
-    return await ensureProfileForAuth(user);
+    return await ensureProfileForAuth(authUser);
   } catch {
     return null;
   }

@@ -1,10 +1,12 @@
 name: Verify
 
+# GitHub is currently refusing to start jobs for this account
+# ("recent account payments have failed or your spending limit needs to be
+# increased"), so push-triggered runs would only produce empty startup
+# failures. The workflow is parked on manual dispatch until the account's
+# Billing & plans -> Actions section is cleared, then restore the push and
+# pull_request triggers.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

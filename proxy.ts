@@ -2,11 +2,23 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { supabasePublishableKey, supabaseUrl } from "@/lib/supabase/config";
 
+function hasAuthCookie(request: NextRequest) {
+  return request.cookies
+    .getAll()
+    .some(({ name }) => name.startsWith("sb-") && name.includes("-auth-token"));
+}
+
 export async function proxy(request: NextRequest) {
   if (
     !process.env.NEXT_PUBLIC_SUPABASE_URL ||
     !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
   ) {
+    return NextResponse.next();
+  }
+
+  // Anonymous visitors have nothing to refresh, so public pages skip the
+  // Supabase client entirely.
+  if (!hasAuthCookie(request)) {
     return NextResponse.next();
   }
 
@@ -28,7 +40,9 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  await supabase.auth.getUser();
+  // Verifies the JWT against the project's published signing keys locally, and
+  // only refreshes the session (a network call) when the token has expired.
+  await supabase.auth.getClaims();
   return response;
 }
 

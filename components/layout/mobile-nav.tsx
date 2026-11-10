@@ -76,6 +76,7 @@ function MobileItem({
   return (
     <Link
       href={href}
+      prefetch
       aria-current={active ? "page" : undefined}
       className={cn(
         "relative flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[0.6rem] text-faint transition-colors",
