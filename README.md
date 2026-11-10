@@ -4,7 +4,7 @@
 
 Aster is a warm, editorial social world: a home feed, stories, short reels, rooms with forum-style discussions, direct messages, message requests, notifications, bookmarks, creator tools, and a moderation queue — designed to feel calm rather than noisy.
 
-**Live:** https://aster.aster-social.workers.dev
+**Live:** https://aster.knowfriend.workers.dev
 
 ---
 

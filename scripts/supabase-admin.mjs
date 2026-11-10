@@ -377,7 +377,7 @@ if (command === "migrate") {
   const siteUrl =
     process.argv[3] ||
     env.NEXT_PUBLIC_SITE_URL ||
-    "https://aster.aster-social.workers.dev";
+    "https://aster.knowfriend.workers.dev";
   const response = await fetch(
     `https://api.supabase.com/v1/projects/${projectRef}/config/auth`,
     {

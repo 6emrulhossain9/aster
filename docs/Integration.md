@@ -2,14 +2,14 @@
 
 Aster runs on **Cloudflare Workers Free** with **Supabase Free** for auth, Postgres, and storage. No paid tier or card is required.
 
-Live URL: https://aster.aster-social.workers.dev
+Live URL: https://aster.knowfriend.workers.dev
 
 ## Credentials
 
 Local development reads `.env.local`; the Worker reads vars from `wrangler.jsonc` and secrets set with `wrangler secret put`.
 
 ```bash
-NEXT_PUBLIC_SITE_URL=             # https://aster.aster-social.workers.dev
+NEXT_PUBLIC_SITE_URL=https://aster.knowfriend.workers.dev
 NEXT_PUBLIC_SUPABASE_URL=         # project URL
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 SUPABASE_SERVICE_ROLE_KEY=        # Worker secret, never public
@@ -31,7 +31,7 @@ node scripts/supabase-admin.mjs migrate
 4. Point auth redirects at the deployed URL and turn confirmation on:
 
 ```bash
-node scripts/supabase-admin.mjs configure-auth https://aster.aster-social.workers.dev
+node scripts/supabase-admin.mjs configure-auth https://aster.knowfriend.workers.dev
 node scripts/supabase-admin.mjs set-email-confirmation on
 ```
 
@@ -71,7 +71,7 @@ This runs the OpenNext build and `wrangler deploy`.
 
 ```bash
 # Public routes
-$env:PLAYWRIGHT_BASE_URL='https://aster.aster-social.workers.dev'; npx playwright test tests/e2e/smoke.spec.ts
+$env:PLAYWRIGHT_BASE_URL='https://aster.knowfriend.workers.dev'; npx playwright test tests/e2e/smoke.spec.ts
 
 # Worker build locally
 npm run build:worker

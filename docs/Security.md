@@ -1,6 +1,6 @@
 # Security and privacy
 
-Aster is live at https://aster.aster-social.workers.dev. This document describes the current protections and the remaining gaps honestly.
+Aster is live at https://aster.knowfriend.workers.dev. This document describes the current protections and the remaining gaps honestly.
 
 ## Current protections
 

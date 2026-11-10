@@ -44,7 +44,7 @@ The full launch QA used two temporary `@aster.place` accounts and covered:
 ## Live pass
 
 ```bash
-$env:PLAYWRIGHT_BASE_URL='https://aster.aster-social.workers.dev'; npx playwright test tests/e2e/smoke.spec.ts
+$env:PLAYWRIGHT_BASE_URL='https://aster.knowfriend.workers.dev'; npx playwright test tests/e2e/smoke.spec.ts
 ```
 
 Then verify a real signup, email confirmation, onboarding, post, and sign-out against the deployed Worker, and run `reset-production` afterward.
