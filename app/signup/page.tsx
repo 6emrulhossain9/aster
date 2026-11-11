@@ -21,7 +21,7 @@ export default async function SignUpPage() {
           <em className="text-vermilion">Stay a while.</em>
         </>
       }
-      description="One account for the people you follow, the rooms you keep, and the things you want to remember. No engagement games. No noise by default."
+      description="One account for your people and rooms."
       image="/demo/landing/studio.jpg"
       quote="A good feed should feel like a walk, not a slot machine."
       quoteBy="Aster design principle no. 3"

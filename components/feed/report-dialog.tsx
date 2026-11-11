@@ -64,7 +64,7 @@ export function ReportDialog({
   return (
     <Modal
       title="Report something"
-      description="Reports go to Aster's moderation queue. The person you report will not be told who flagged them."
+      description="Reports go to moderation. The person you report is not told who flagged them."
       trigger={trigger}
       open={open}
       onOpenChange={setOpen}
@@ -75,7 +75,7 @@ export function ReportDialog({
             id="report-reason"
             value={reason}
             onChange={(event) => setReason(event.target.value)}
-            className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-ink focus:border-vermilion focus:outline-none"
+            className="h-11 w-full rounded-xl bg-surface px-3 text-sm text-ink focus:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion/20"
           >
             {REASONS.map((item) => (
               <option key={item} value={item}>

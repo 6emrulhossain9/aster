@@ -7,7 +7,6 @@ import {
   Mail,
   MessageCircle,
   Palette,
-  ShieldCheck,
   UserCog,
   UserRound,
 } from "lucide-react";
@@ -66,17 +65,10 @@ export default async function SettingsPage({
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="eyebrow">Make it feel like yours</p>
-          <h1 className="mt-1.5 font-display text-[2.5rem] leading-none text-ink sm:text-[2.9rem]">
-            Settings
-          </h1>
-          <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
-            Your profile, your quiet preferences, and the boundaries you set around
-            being here.
-          </p>
-        </div>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-[2.5rem] leading-none text-ink sm:text-[2.9rem]">
+          Settings
+        </h1>
         <Button asChild variant="soft" size="sm">
           <Link href={`/u/${user.handle}`}>
             <UserRound className="size-3.5" /> View profile
@@ -84,7 +76,7 @@ export default async function SettingsPage({
         </Button>
       </header>
 
-      <div className="sticky top-0 z-20 -mx-1 bg-paper/90 px-1 pt-1 backdrop-blur-md">
+      <div className="sticky top-14 z-20 -mx-1 bg-paper/90 px-1 pt-1 backdrop-blur-md lg:top-0">
         <TabLinks
           items={SECTIONS.map((item) => ({
             label: item.label,
@@ -107,87 +99,54 @@ export default async function SettingsPage({
       ) : null}
 
       {section === "notifications" ? (
-        <div className="space-y-4">
-          <section className="rounded-3xl border border-line bg-card p-4 shadow-card sm:p-5">
-            <div className="flex items-start gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sage-soft text-sage">
-                <Bell className="size-4" />
-              </span>
-              <div>
-                <h2 className="font-display text-xl text-ink">In-app for now</h2>
-                <p className="mt-1 max-w-lg text-xs leading-relaxed text-muted">
-                  Replies, mentions, follows, and message requests appear in your
-                  notifications tab. Email and push delivery are not enabled yet, so
-                  there is nothing else to configure here.
-                </p>
-              </div>
-            </div>
-          </section>
+        <div className="flex items-center gap-3 py-5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sage-soft text-sage">
+            <Bell className="size-4" />
+          </span>
+          <p className="text-sm text-muted">
+            Replies, mentions, follows, and requests appear in your notifications.
+          </p>
         </div>
       ) : null}
 
       {section === "privacy" ? (
-        <div className="space-y-4">
-          <SettingsToggles
-            initial={user.settings}
-            items={[
-              {
-                key: "privateProfile",
-                label: "Keep my posts private",
-                description:
-                  "Only people who follow you can see your posts, stories, and media. Your bio, interests, and follower lists stay visible.",
-              },
-            ]}
-          />
-          <section className="rounded-3xl border border-line bg-card p-4 shadow-card sm:p-5">
-            <div className="flex items-start gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sage-soft text-sage">
-                <ShieldCheck className="size-4" />
-              </span>
-              <div>
-                <h2 className="font-display text-xl text-ink">Safety belongs here</h2>
-                <p className="mt-1 max-w-lg text-xs leading-relaxed text-muted">
-                  Reports go to a human moderation queue. Blocking and muting are not
-                  available yet; use a report if something needs attention now.
-                </p>
-              </div>
-            </div>
-          </section>
-        </div>
+        <SettingsToggles
+          initial={user.settings}
+          items={[
+            {
+              key: "privateProfile",
+              label: "Keep my posts private",
+              description:
+                "Only people who follow you can see your posts, stories, and media.",
+            },
+          ]}
+        />
       ) : null}
 
       {section === "messages" ? (
-        <div className="space-y-4">
-          <SettingsToggles
-            initial={user.settings}
-            items={[
-              {
-                key: "readReceipts",
-                label: "Read receipts",
-                description:
-                  "Show the other person when you've read their message. When off, receipts are hidden both ways.",
-              },
-              {
-                key: "messageRequests",
-                label: "Message requests",
-                description:
-                  "People outside your circle can request a conversation instead of landing directly in your inbox.",
-              },
-            ]}
-          />
-          <div className="rounded-2xl border border-line bg-surface/50 px-4 py-3">
-            <p className="text-xs leading-relaxed text-muted">
-              Messages are encrypted in transit and at rest by Supabase. They are not
-              end-to-end encrypted, so avoid sharing sensitive information.
-            </p>
-          </div>
-        </div>
+        <SettingsToggles
+          initial={user.settings}
+          items={[
+            {
+              key: "readReceipts",
+              label: "Read receipts",
+              description:
+                "Show the other person when you've read their message. When off, receipts are hidden both ways.",
+            },
+            {
+              key: "messageRequests",
+              label: "Message requests",
+              description:
+                "People outside your circle can request a conversation instead of landing in your inbox.",
+            },
+          ]}
+        />
       ) : null}
 
       {section === "account" ? (
-        <div className="space-y-4">
-          <section className="rounded-3xl border border-line bg-card p-4 shadow-card sm:p-5">
-            <div className="flex items-start gap-3">
+        <div className="space-y-5">
+          <section>
+            <div className="flex items-start gap-3 py-2">
               <Avatar src={user.avatar} name={user.name} size={48} />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -201,7 +160,7 @@ export default async function SettingsPage({
                 </p>
               </div>
             </div>
-            <dl className="mt-4 space-y-3 border-t border-line pt-4 text-sm">
+            <dl className="mt-3 space-y-3 border-t border-line/60 pt-3 text-sm">
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-muted">Email</dt>
                 <dd className="inline-flex items-center gap-1.5 text-ink">
@@ -212,32 +171,17 @@ export default async function SettingsPage({
                 <dt className="text-muted">Account ID</dt>
                 <dd className="font-code text-[0.6rem] text-faint">{user.id}</dd>
               </div>
-              <div className="flex items-center justify-between gap-4">
-                <dt className="text-muted">Age gate</dt>
-                <dd className="text-ink">16+ launch default</dd>
-              </div>
             </dl>
           </section>
 
-          <section className="rounded-3xl border border-line bg-card p-4 shadow-card sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-display text-2xl text-ink">Session</h2>
-                <p className="mt-1 text-xs leading-relaxed text-muted">
-                  Sign out on this device. Your session is revoked immediately.
-                </p>
-              </div>
-              <form action={signOutAction}>
-                <Button type="submit" variant="outline">
-                  <LogOut className="size-4" /> Sign out
-                </Button>
-              </form>
-            </div>
+          <section className="flex flex-wrap items-center justify-between gap-3 border-t border-line/60 pt-4">
+            <h2 className="font-display text-xl text-ink">Session</h2>
+            <form action={signOutAction}>
+              <Button type="submit" variant="outline">
+                <LogOut className="size-4" /> Sign out
+              </Button>
+            </form>
           </section>
-
-          <p className="px-1 text-center font-code text-[0.52rem] uppercase tracking-[0.08em] text-faint">
-            Aster · Supabase Auth · RLS-protected data
-          </p>
         </div>
       ) : null}
     </div>

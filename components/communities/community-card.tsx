@@ -20,7 +20,7 @@ export function CommunityCard({
   return (
     <article
       className={cn(
-        "group overflow-hidden rounded-3xl border border-line bg-card shadow-card",
+        "group overflow-hidden rounded-2xl bg-surface/40",
         className,
       )}
     >
@@ -69,7 +69,7 @@ export function CommunityCard({
           ) : null}
         </div>
         {!compact ? (
-          <div className="mt-3.5 flex items-center justify-between border-t border-line/70 pt-3">
+          <div className="mt-3 flex items-center justify-between border-t border-line/50 pt-2.5">
             <AvatarStack users={community.memberPreviews} size={22} max={3} />
             <span className="font-code text-[0.56rem] uppercase tracking-[0.08em] text-faint">
               {community.forums.length} forums · {formatCount(community.postCount)} posts

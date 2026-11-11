@@ -72,14 +72,9 @@ export default async function ModerationPage({
       </div>
 
       <header>
-        <p className="eyebrow">Care, not punishment</p>
-        <h1 className="mt-1.5 font-display text-[2.5rem] leading-none text-ink sm:text-[2.9rem]">
+        <h1 className="font-display text-[2.5rem] leading-none text-ink sm:text-[2.9rem]">
           Moderation
         </h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-          A human queue for the moments that need a human. Read carefully, act
-          plainly, and write down what you decided.
-        </p>
       </header>
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -105,7 +100,7 @@ export default async function ModerationPage({
         ].map((item) => (
           <div
             key={item.label}
-            className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 shadow-card"
+            className="flex items-center gap-3 border-t border-line/60 pt-3"
           >
             <span className={`flex size-9 items-center justify-center rounded-full ${item.tone}`}>
               {item.icon}
@@ -120,24 +115,22 @@ export default async function ModerationPage({
         ))}
       </div>
 
-      <div className="rounded-3xl border border-line bg-card shadow-card">
-        <div className="border-b border-line px-3">
-          <TabLinks
-            items={[
-              { label: "Open", href: tab("open"), count: open.length },
-              { label: "Resolved", href: tab("resolved"), count: resolved.length },
-              { label: "Dismissed", href: tab("dismissed"), count: dismissed.length },
-              { label: "All", href: tab("all"), count: reports.length },
-            ]}
-            active={tab(status)}
-            ariaLabel="Report status"
-          />
-        </div>
+      <div>
+        <TabLinks
+          items={[
+            { label: "Open", href: tab("open"), count: open.length },
+            { label: "Resolved", href: tab("resolved"), count: resolved.length },
+            { label: "Dismissed", href: tab("dismissed"), count: dismissed.length },
+            { label: "All", href: tab("all"), count: reports.length },
+          ]}
+          active={tab(status)}
+          ariaLabel="Report status"
+        />
 
         {visible.length > 0 ? (
-          <div className="divide-y divide-line">
+          <div className="divide-y divide-line/60 border-t border-line/60">
             {visible.map((report) => (
-              <article key={report.id} className="p-4 sm:p-5">
+              <article key={report.id} className="py-4 sm:py-5">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone="neutral">{report.targetLabel}</Badge>
                   <Badge
@@ -162,7 +155,7 @@ export default async function ModerationPage({
                   </time>
                 </div>
 
-                <div className="mt-3 rounded-2xl border border-line bg-surface/60 p-3.5">
+                <div className="mt-3 rounded-xl bg-surface/60 p-3.5">
                   <p className="text-sm leading-relaxed text-ink">
                     {report.targetExcerpt || "No text available."}
                   </p>
@@ -185,7 +178,7 @@ export default async function ModerationPage({
                   </div>
                 ) : null}
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line/60 pt-3">
                   <div className="flex items-center gap-2">
                     {report.reporter ? (
                       <Link
@@ -216,33 +209,21 @@ export default async function ModerationPage({
             ))}
           </div>
         ) : (
-          <div className="p-4">
-            <EmptyState
-              icon={<ShieldCheck className="size-5" />}
-              title={
-                status === "open"
-                  ? "Nothing needs a decision"
-                  : "Nothing in this view"
-              }
-              description={
-                status === "open"
-                  ? "The queue is clear. New reports will appear here for a human to read."
-                  : "Try another status to review the history of decisions."
-              }
-            />
-          </div>
+          <EmptyState
+            icon={<ShieldCheck className="size-5" />}
+            title={
+              status === "open"
+                ? "Nothing needs a decision"
+                : "Nothing in this view"
+            }
+            description={
+              status === "open"
+                ? "The queue is clear."
+                : "Try another status."
+            }
+          />
         )}
       </div>
-
-      <section className="rounded-3xl border border-line bg-surface/50 p-4 sm:p-5">
-        <p className="eyebrow">How this queue works</p>
-        <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-muted">
-          <li>· Reports are reviewed by people, never auto-published.</li>
-          <li>· Resolving or dismissing closes the report; it does not delete the content.</li>
-          <li>· The reporter is never revealed to the person reported.</li>
-          <li>· Decisions are recorded on the report. Appeals and blocking are not available yet.</li>
-        </ul>
-      </section>
     </div>
   );
 }

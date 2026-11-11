@@ -24,8 +24,8 @@ export function BookmarkCard({
     post.media.find((media) => media.type === "video");
 
   return (
-    <article className="overflow-hidden rounded-3xl border border-line bg-card shadow-card">
-      <div className="flex gap-3 p-4">
+    <article className="border-b border-line/60 py-4 last:border-b-0">
+      <div className="flex gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2.5">
             <Avatar src={post.author.avatar} name={post.author.name} size={32} />
@@ -60,7 +60,7 @@ export function BookmarkCard({
             </Link>
           ) : null}
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line/70 pt-2.5">
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line/50 pt-2.5">
             {collectionName ? (
               <span className="inline-flex items-center gap-1 font-code text-[0.53rem] uppercase tracking-[0.08em] text-sage">
                 <FolderOpen className="size-3" /> {collectionName}

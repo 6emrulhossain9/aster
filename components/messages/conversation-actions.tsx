@@ -81,8 +81,8 @@ export function ConversationActions({
         aria-label={muted ? "Unmute conversation" : "Mute conversation"}
         title={muted ? "Unmute conversation" : "Mute conversation"}
         className={cn(
-          "flex size-9 items-center justify-center rounded-full border border-line bg-card text-muted transition-colors hover:border-ink/20 hover:text-ink disabled:opacity-50",
-          muted && "border-gold/30 bg-gold-soft text-gold",
+          "flex size-9 items-center justify-center rounded-full bg-surface text-muted transition-colors hover:bg-card hover:text-ink disabled:opacity-50",
+          muted && "bg-gold-soft text-gold",
         )}
       >
         {muted ? <BellOff className="size-4" /> : <Bell className="size-4" />}
@@ -91,7 +91,7 @@ export function ConversationActions({
         <DropdownTrigger asChild>
           <button
             type="button"
-            className="flex size-9 items-center justify-center rounded-full border border-line bg-card text-muted transition-colors hover:border-ink/20 hover:text-ink"
+            className="flex size-9 items-center justify-center rounded-full bg-surface text-muted transition-colors hover:bg-card hover:text-ink"
             aria-label="Conversation options"
           >
             <MoreHorizontal className="size-4" />

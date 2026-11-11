@@ -54,7 +54,7 @@ export function StartCommunityDialog({ trigger }: { trigger: React.ReactNode }) 
   return (
     <Modal
       title="Start a room"
-      description="A room is a community with a feed and a forum. Start small; the best ones usually do."
+      description="A room has a feed and a forum."
       trigger={trigger}
       open={open}
       onOpenChange={setOpen}
@@ -87,7 +87,7 @@ export function StartCommunityDialog({ trigger }: { trigger: React.ReactNode }) 
             id="community-category"
             value={category}
             onChange={(event) => setCategory(event.target.value)}
-            className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-ink focus:border-vermilion focus:outline-none"
+            className="h-11 w-full rounded-xl bg-surface px-3 text-sm text-ink focus:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion/20"
           >
             {CATEGORIES.map((item) => (
               <option key={item} value={item}>

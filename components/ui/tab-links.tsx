@@ -67,8 +67,8 @@ export function ChipLinks({
             href={item.href}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "rounded-full border border-line px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:border-line-strong hover:text-ink",
-              isActive && "border-ink bg-ink text-paper hover:text-paper",
+              "rounded-full bg-surface px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-card hover:text-ink",
+              isActive && "bg-ink text-paper hover:bg-ink hover:text-paper",
             )}
           >
             {item.label}

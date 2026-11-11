@@ -48,11 +48,11 @@ export function SettingsToggles({
   };
 
   return (
-    <div className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-card shadow-card">
+    <div className="divide-y divide-line/60">
       {items.map((item) => (
         <div
           key={item.key}
-          className="flex items-start justify-between gap-4 px-4 py-4 sm:px-5"
+          className="flex items-start justify-between gap-4 py-4"
         >
           <div>
             <p className="text-sm font-medium text-ink">{item.label}</p>

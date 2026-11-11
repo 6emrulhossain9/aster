@@ -7,15 +7,12 @@ export default function AppLoading() {
         <div className="h-3 w-80 max-w-full animate-pulse rounded-full bg-line/70" />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="h-24 animate-pulse rounded-3xl border border-line bg-card" />
-        <div className="h-24 animate-pulse rounded-3xl border border-line bg-card" />
+        <div className="h-24 animate-pulse rounded-2xl bg-surface" />
+        <div className="h-24 animate-pulse rounded-2xl bg-surface" />
       </div>
-      <div className="space-y-4">
+      <div className="divide-y divide-line/60">
         {[0, 1, 2].map((item) => (
-          <div
-            key={item}
-            className="rounded-3xl border border-line bg-card p-4 shadow-card"
-          >
+          <div key={item} className="py-4">
             <div className="flex items-center gap-3">
               <div className="size-10 animate-pulse rounded-full bg-line" />
               <div className="space-y-2">

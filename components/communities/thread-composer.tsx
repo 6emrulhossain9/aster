@@ -47,7 +47,7 @@ export function ThreadComposer({
   return (
     <Modal
       title="Start a thread"
-      description="A longer thought, a question, or something unfinished. Give people a way in."
+      description="For longer conversations."
       trigger={trigger}
       open={open}
       onOpenChange={setOpen}
@@ -58,7 +58,7 @@ export function ThreadComposer({
             id="thread-forum"
             value={forumId}
             onChange={(event) => setForumId(event.target.value)}
-            className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-ink focus:border-vermilion focus:outline-none"
+            className="h-11 w-full rounded-xl bg-surface px-3 text-sm text-ink focus:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion/20"
           >
             {forums.map((forum) => (
               <option key={forum.id} value={forum.id}>

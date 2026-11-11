@@ -158,12 +158,11 @@ export function OnboardingWizard({
                 Make it yours.
               </h1>
               <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted">
-                Your name is already yours. The rest is just a way for people to find
-                the right you. You can change all of it later.
+                You can change any of this later.
               </p>
 
               <div className="mt-6 grid gap-5 sm:grid-cols-[minmax(0,1fr)_250px]">
-                <div className="space-y-3.5 rounded-3xl border border-line bg-card p-4 shadow-card sm:p-5">
+                <div className="space-y-3.5">
                   <div className="grid gap-3.5 sm:grid-cols-2">
                     <Field label="Name" htmlFor="onboarding-name">
                       <Input
@@ -225,7 +224,7 @@ export function OnboardingWizard({
                 </div>
 
                 <aside className="hidden sm:block">
-                  <div className="overflow-hidden rounded-3xl border border-line bg-card shadow-card">
+                  <div className="overflow-hidden rounded-2xl bg-surface/50">
                     <div className="relative h-20 bg-gradient-to-br from-vermilion/25 via-gold-soft to-cobalt/15" />
                     <div className="px-3.5 pb-4">
                       <div className="-mt-6">
@@ -245,9 +244,6 @@ export function OnboardingWizard({
                       </p>
                     </div>
                   </div>
-                  <p className="mt-2 px-1 text-[0.65rem] leading-relaxed text-faint">
-                    A small sketch, not a verdict. Your profile grows with you.
-                  </p>
                 </aside>
               </div>
             </section>
@@ -260,11 +256,10 @@ export function OnboardingWizard({
                 What do you return to?
               </h1>
               <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted">
-                Pick at least three. These help Aster introduce people, rooms, and
-                posts with a little shared ground. Nothing here is permanent.
+                Pick at least three.
               </p>
 
-              <div className="mt-6 rounded-3xl border border-line bg-card p-4 shadow-card sm:p-5">
+              <div className="mt-6">
                 <div className="flex flex-wrap gap-2">
                   {INTEREST_OPTIONS.map((interest) => {
                     const active = interests.includes(interest);
@@ -275,10 +270,10 @@ export function OnboardingWizard({
                         onClick={() => toggleInterest(interest)}
                         aria-pressed={active}
                         className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs transition-all",
+                          "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs transition-all",
                           active
-                            ? "border-vermilion/30 bg-vermilion-soft text-vermilion-deep"
-                            : "border-line bg-surface/60 text-muted hover:border-line-strong hover:text-ink",
+                            ? "bg-vermilion-soft text-vermilion-deep"
+                            : "bg-surface text-muted hover:bg-card hover:text-ink",
                         )}
                       >
                         {active ? <Check className="size-3" /> : null}
@@ -287,7 +282,7 @@ export function OnboardingWizard({
                     );
                   })}
                 </div>
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-3">
                   <p className="font-code text-[0.54rem] uppercase tracking-[0.08em] text-faint">
                     {interests.length}/10 chosen
                     {interests.length < 3 ? ` · pick ${3 - interests.length} more` : ""}
@@ -311,20 +306,18 @@ export function OnboardingWizard({
                 Find your orbit.
               </h1>
               <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted">
-                Follow the people whose work you want near you. Add someone to your
-                orbit for the closer circle. You can skip this and find people later.
+                Follow anyone who seems interesting. You can skip this.
               </p>
 
               <div className="mt-5 max-h-[50dvh] space-y-2 overflow-y-auto pr-1">
                 {suggestions.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-line-strong bg-surface/50 px-4 py-8 text-center">
+                  <div className="px-4 py-8 text-center">
                     <Users className="mx-auto size-5 text-faint" />
                     <p className="mt-3 font-display text-xl text-ink">
                       You&apos;re early.
                     </p>
                     <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-muted">
-                      There are no other people to suggest yet. Skip this step and
-                      find people later from Explore or your first room.
+                      There are no other people to suggest yet.
                     </p>
                   </div>
                 ) : null}
@@ -335,8 +328,8 @@ export function OnboardingWizard({
                     <div
                       key={person.id}
                       className={cn(
-                        "flex items-start gap-3 rounded-2xl border bg-card p-3 transition-colors",
-                        following ? "border-sage/25 bg-sage-soft/20" : "border-line",
+                        "flex items-start gap-3 rounded-xl bg-surface/40 p-3 transition-colors",
+                        following ? "bg-sage-soft/30" : "",
                       )}
                     >
                       <Avatar
@@ -404,7 +397,7 @@ export function OnboardingWizard({
               </div>
               <p className="mt-3 flex items-center gap-1.5 font-code text-[0.52rem] uppercase tracking-[0.08em] text-faint">
                 <Sparkles className="size-3 text-gold" />
-                chosen from shared interests · not a ranking of worth
+                chosen from shared interests
               </p>
             </section>
           ) : null}
@@ -416,11 +409,10 @@ export function OnboardingWizard({
                 Your people, in orbit.
               </h1>
               <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted">
-                That&apos;s enough to begin. The feed will fill as you follow, post,
-                and wander. Nothing here asks you to perform.
+                That&apos;s enough to begin.
               </p>
 
-              <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-card shadow-card">
+              <div className="mt-6 overflow-hidden rounded-2xl bg-surface/50">
                 <div className="relative h-24 bg-gradient-to-br from-vermilion/25 via-gold-soft to-cobalt/15" />
                 <div className="px-5 pb-5">
                   <div className="-mt-8 flex items-end justify-between gap-3">
@@ -445,13 +437,13 @@ export function OnboardingWizard({
                     {interests.map((interest) => (
                       <span
                         key={interest}
-                        className="rounded-full border border-line bg-surface/60 px-2.5 py-1 font-code text-[0.52rem] uppercase tracking-[0.06em] text-muted"
+                        className="rounded-full bg-surface px-2.5 py-1 font-code text-[0.52rem] uppercase tracking-[0.06em] text-muted"
                       >
                         {interest}
                       </span>
                     ))}
                   </div>
-                  <div className="mt-4 flex flex-wrap gap-4 border-t border-line pt-3 font-code text-[0.54rem] uppercase tracking-[0.08em] text-faint">
+                  <div className="mt-4 flex flex-wrap gap-4 border-t border-line/60 pt-3 font-code text-[0.54rem] uppercase tracking-[0.08em] text-faint">
                     <span className="inline-flex items-center gap-1.5">
                       <Users className="size-3" /> following {follows.length}
                     </span>
@@ -463,8 +455,7 @@ export function OnboardingWizard({
               </div>
 
               <p className="mt-3 px-1 text-[0.68rem] leading-relaxed text-faint">
-                By entering, you agree to keep Aster a place where people can be
-                themselves. {brand.name} is built for ages {brand.ageGate}+.
+                {brand.name} is built for ages {brand.ageGate}+.
               </p>
             </section>
           ) : null}
@@ -472,14 +463,14 @@ export function OnboardingWizard({
           {error ? (
             <p
               role="alert"
-              className="mt-4 rounded-2xl border border-vermilion/30 bg-vermilion-soft/40 px-4 py-2.5 text-sm text-vermilion-deep"
+              className="mt-4 rounded-xl bg-vermilion-soft/50 px-4 py-2.5 text-sm text-vermilion-deep"
             >
               {error}
             </p>
           ) : null}
         </main>
 
-        <footer className="flex items-center justify-between gap-3 border-t border-line pt-4">
+        <footer className="flex items-center justify-between gap-3 border-t border-line/60 pt-4">
           <button
             type="button"
             onClick={back}

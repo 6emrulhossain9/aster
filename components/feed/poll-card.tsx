@@ -47,7 +47,7 @@ export function PollCard({
   };
 
   return (
-    <div className="rounded-2xl border border-line bg-surface/60 p-4">
+    <div className="rounded-xl bg-surface/60 p-4">
       <p className="text-[0.82rem] font-medium text-ink">{poll.question}</p>
       <div className="mt-3 space-y-2">
         {options.map((option) => {
@@ -61,9 +61,9 @@ export function PollCard({
               disabled={Boolean(voted) || pending}
               aria-pressed={selected}
               className={cn(
-                "relative block w-full overflow-hidden rounded-xl border border-line bg-card px-3.5 py-2.5 text-left text-[0.82rem] transition-colors",
-                !voted && "hover:border-vermilion/50",
-                selected && "border-vermilion/50",
+                "relative block w-full overflow-hidden rounded-xl bg-card px-3.5 py-2.5 text-left text-[0.82rem] transition-colors",
+                !voted && "hover:bg-surface",
+                selected && "ring-1 ring-vermilion/40",
               )}
             >
               {voted ? (

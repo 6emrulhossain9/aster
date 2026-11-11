@@ -64,7 +64,7 @@ export function SignUpForm() {
         </div>
       </Field>
 
-      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface/60 p-3.5 text-xs leading-relaxed text-muted">
+      <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-surface/60 p-3.5 text-xs leading-relaxed text-muted">
         <input
           type="checkbox"
           name="age"
@@ -72,16 +72,14 @@ export function SignUpForm() {
           className="mt-0.5 size-4 rounded border-line accent-vermilion"
         />
         <span>
-          I confirm I am at least <strong className="font-medium text-ink">16 years old</strong>{" "}
-          and agree to keep this place kind. Aster&apos;s community guidelines apply to
-          every room.
+          I confirm I am at least <strong className="font-medium text-ink">16 years old</strong>.
         </span>
       </label>
 
       {state.error ? (
         <p
           role="alert"
-          className="rounded-xl border border-vermilion/20 bg-vermilion-soft px-3.5 py-2.5 text-xs leading-relaxed text-vermilion-deep"
+          className="rounded-xl bg-vermilion-soft px-3.5 py-2.5 text-xs leading-relaxed text-vermilion-deep"
         >
           {state.error}
         </p>
@@ -89,18 +87,15 @@ export function SignUpForm() {
       {state.notice ? (
         <p
           role="status"
-          className="rounded-xl border border-cobalt/25 bg-cobalt-soft px-3.5 py-2.5 text-xs leading-relaxed text-cobalt"
+          className="rounded-xl bg-cobalt-soft px-3.5 py-2.5 text-xs leading-relaxed text-cobalt"
         >
           {state.notice}
         </p>
       ) : null}
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         {pending ? <Loader2 className="size-4 animate-spin" /> : null}
-        {pending ? "Finding your corner…" : "Create your account"}
+        {pending ? "Creating account…" : "Create your account"}
       </Button>
-      <p className="text-center text-xs leading-relaxed text-faint">
-        Your account is protected by Supabase Auth. No password is stored in this app.
-      </p>
       <p className="text-center text-sm text-muted">
         Already have an account?{" "}
         <Link href="/login" className="font-medium text-cobalt underline-offset-4 hover:underline">

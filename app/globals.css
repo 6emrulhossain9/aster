@@ -28,8 +28,8 @@
 
   --radius-4xl: 2rem;
 
-  --shadow-card: 0 1px 0 0 rgb(30 27 22 / 0.03), 0 12px 32px -18px rgb(30 27 22 / 0.18);
-  --shadow-float: 0 24px 70px -30px rgb(30 27 22 / 0.35);
+  --shadow-card: 0 1px 0 0 rgb(30 27 22 / 0.02);
+  --shadow-float: 0 24px 60px -32px rgb(30 27 22 / 0.26);
 }
 
 :root {
@@ -45,8 +45,8 @@
   --ink: #201c16;
   --muted: #625b50;
   --faint: #918778;
-  --line: #ddd3c2;
-  --line-strong: #c7bba7;
+  --line: #e7dece;
+  --line-strong: #d5c9b6;
   --vermilion: #c84527;
   --vermilion-deep: #a9361d;
   --vermilion-soft: #f6ded5;
@@ -67,8 +67,8 @@
   --ink: #f3ecdf;
   --muted: #c2b7a5;
   --faint: #8d8373;
-  --line: #383029;
-  --line-strong: #51463a;
+  --line: #342d25;
+  --line-strong: #493f33;
   --vermilion: #e26c49;
   --vermilion-deep: #f0815f;
   --vermilion-soft: #3a2119;
@@ -78,8 +78,8 @@
   --sage-soft: #1e2a22;
   --gold: #d8b26c;
   --gold-soft: #33291a;
-  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.02), 0 18px 40px -24px rgb(0 0 0 / 0.6);
-  --shadow-float: 0 30px 80px -28px rgb(0 0 0 / 0.75);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.02);
+  --shadow-float: 0 28px 70px -30px rgb(0 0 0 / 0.65);
   color-scheme: dark;
 }
 
@@ -88,7 +88,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   text-size-adjust: 100%;
 }
 

@@ -1,13 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  Compass,
-  ImagePlus,
-  Plus,
-  Radio,
-  Sparkles,
-  Users,
-} from "lucide-react";
+import { Compass, ImagePlus, Plus, Radio, Sparkles, Users } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { TabLinks } from "@/components/ui/tab-links";
@@ -16,7 +9,6 @@ import { PostCard } from "@/components/feed/post-card";
 import { NowDialog } from "@/components/feed/now-dialog";
 import { getFeed, getStoryGroups } from "@/lib/demo/queries";
 import { requireOnboardedUser } from "@/lib/session";
-import { formatRelativeTime } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -26,6 +18,18 @@ function greeting() {
   if (hour < 12) return "Good morning";
   if (hour < 18) return "Good afternoon";
   return "Good evening";
+}
+
+function isActive(expiresAt: string) {
+  return new Date(expiresAt).getTime() > Date.now();
+}
+
+function timeLeft(expiresAt: string) {
+  const ms = new Date(expiresAt).getTime() - Date.now();
+  if (ms <= 0) return null;
+  const hours = Math.floor(ms / 3_600_000);
+  if (hours >= 1) return `${hours}h left`;
+  return `${Math.max(1, Math.floor(ms / 60_000))}m left`;
 }
 
 export default async function HomePage({
@@ -47,6 +51,10 @@ export default async function HomePage({
     day: "numeric",
   }).format(new Date());
 
+  const activeNow =
+    user.now && isActive(user.now.expiresAt) ? user.now : undefined;
+  const remaining = activeNow ? timeLeft(activeNow.expiresAt) : null;
+
   return (
     <div className="space-y-5">
       <header className="animate-fade-up">
@@ -58,23 +66,29 @@ export default async function HomePage({
             </h1>
           </div>
           <NowDialog
-            now={user.now}
+            now={activeNow}
             trigger={
               <button
                 type="button"
-                className="group mt-1 flex max-w-[190px] items-center gap-2 rounded-2xl border border-line bg-card px-3 py-2 text-left transition-colors hover:border-vermilion/40 sm:max-w-xs"
+                className="group mt-1 flex max-w-[190px] items-center gap-2 rounded-2xl bg-surface/70 px-3 py-2 text-left transition-colors hover:bg-surface sm:max-w-xs"
               >
                 <span className="relative flex size-2 shrink-0">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-vermilion opacity-50" />
-                  <span className="relative inline-flex size-2 rounded-full bg-vermilion" />
+                  {activeNow ? (
+                    <>
+                      <span className="absolute inline-flex size-full animate-ping rounded-full bg-vermilion opacity-50" />
+                      <span className="relative inline-flex size-2 rounded-full bg-vermilion" />
+                    </>
+                  ) : (
+                    <span className="relative inline-flex size-2 rounded-full bg-line-strong" />
+                  )}
                 </span>
                 <span className="min-w-0">
                   <span className="block font-code text-[0.53rem] uppercase tracking-[0.1em] text-faint">
                     Your Now
                   </span>
                   <span className="block truncate text-xs text-ink">
-                    {user.now
-                      ? `${user.now.emoji} ${user.now.text}`
+                    {activeNow
+                      ? `${activeNow.emoji} ${activeNow.text}`
                       : "What are you up to?"}
                   </span>
                 </span>
@@ -89,17 +103,17 @@ export default async function HomePage({
         viewer={{ name: user.name, handle: user.handle, avatar: user.avatar }}
       />
 
-      <section className="rounded-3xl border border-line bg-card p-4 shadow-card">
+      <section className="rounded-2xl bg-surface/50 p-3 sm:p-4">
         <div className="flex items-center gap-3">
           <Avatar src={user.avatar} name={user.name} size={38} />
           <Link
             href="/compose"
-            className="flex h-10 flex-1 items-center rounded-full border border-line bg-surface/60 px-4 text-sm text-faint transition-colors hover:border-vermilion/40 hover:text-muted"
+            className="flex h-10 flex-1 items-center rounded-full bg-card px-4 text-sm text-faint transition-colors hover:text-muted"
           >
             Share something worth keeping…
           </Link>
         </div>
-        <div className="mt-3 flex items-center gap-1 border-t border-line/70 pt-2.5">
+        <div className="mt-2.5 flex items-center gap-1">
           <Link
             href="/compose?mode=photo"
             className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-muted transition-colors hover:bg-surface hover:text-ink"
@@ -127,7 +141,7 @@ export default async function HomePage({
         </div>
       </section>
 
-      <div className="sticky top-0 z-20 -mx-1 bg-paper/90 px-1 pt-1 backdrop-blur-md lg:top-0">
+      <div className="sticky top-14 z-20 -mx-1 bg-paper/90 px-1 pt-1 backdrop-blur-md lg:top-0">
         <TabLinks
           items={[
             { label: "For you", href: "/home" },
@@ -139,18 +153,17 @@ export default async function HomePage({
       </div>
 
       {posts.length > 0 ? (
-        <div className="space-y-4 sm:space-y-5">
+        <div className="divide-y divide-line/60">
           {posts.map((post) => (
             <PostCard key={post.id} post={post} viewerId={user.id} />
           ))}
         </div>
       ) : (
-        <div className="rounded-3xl border border-dashed border-line-strong bg-surface/50 px-6 py-14 text-center">
-          <Radio className="mx-auto size-6 text-faint" />
+        <div className="flex flex-col items-center px-6 py-14 text-center">
+          <Radio className="size-6 text-faint" />
           <h2 className="mt-4 font-display text-2xl text-ink">Quiet in here, for now</h2>
           <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
-            Follow a few more people or start a conversation of your own. Aster is
-            better when it begins with someone.
+            Follow a few more people, or start something of your own.
           </p>
           <Button asChild className="mt-5">
             <Link href="/explore">
@@ -160,13 +173,10 @@ export default async function HomePage({
         </div>
       )}
 
-      <div className="flex flex-col items-center gap-3 border-t border-line py-10 text-center">
+      <div className="flex flex-col items-center gap-3 border-t border-line/60 py-9 text-center">
         <span className="font-display text-3xl text-faint">✳</span>
         <p className="font-display text-2xl text-ink">You&apos;re all caught up.</p>
-        <p className="max-w-sm text-xs leading-relaxed text-muted">
-          There is a whole life outside this feed. We&apos;ll be here when you come back.
-        </p>
-        <div className="mt-1 flex items-center gap-4">
+        <div className="flex items-center gap-4">
           <Link
             href="/explore"
             className="font-code text-[0.58rem] uppercase tracking-[0.1em] text-cobalt hover:underline"
@@ -181,12 +191,9 @@ export default async function HomePage({
             Say hello to someone
           </Link>
         </div>
-        {user.now ? (
-          <p className="mt-3 font-code text-[0.54rem] uppercase tracking-[0.08em] text-faint">
-            Your Now · {user.now.emoji} {user.now.text} ·{" "}
-            {formatRelativeTime(user.now.expiresAt) === "just now"
-              ? "fading"
-              : "active"}
+        {activeNow && remaining ? (
+          <p className="mt-2 font-code text-[0.54rem] uppercase tracking-[0.08em] text-faint">
+            Your Now · {activeNow.emoji} {activeNow.text} · {remaining}
           </p>
         ) : null}
       </div>

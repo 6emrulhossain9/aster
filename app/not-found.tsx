@@ -10,7 +10,7 @@ export default function NotFound() {
       <div className="relative">
         <Logo size="md" />
         <div className="mt-10 flex justify-center">
-          <span className="flex size-14 items-center justify-center rounded-full border border-line bg-card text-vermilion shadow-card">
+          <span className="flex size-14 items-center justify-center rounded-full bg-surface text-vermilion">
             <SearchX className="size-6" />
           </span>
         </div>
@@ -21,8 +21,7 @@ export default function NotFound() {
           This corner doesn&apos;t exist.
         </h1>
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">
-          The page may have moved, expired, or never been here at all. Nothing is
-          broken that a little wandering can&apos;t mend.
+          The page may have moved or never existed.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
           <Button asChild>

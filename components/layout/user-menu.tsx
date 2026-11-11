@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import * as React from "react";
-import { useTheme } from "@/components/theme/theme-provider";
 import { ThemeToggle } from "@/components/theme/theme-provider";
 import {
   Dropdown,
@@ -23,7 +22,6 @@ export function UserMenu({
 }) {
   const router = useRouter();
   const { toast } = useToast();
-  const { theme } = useTheme();
   const [signingOut, startTransition] = React.useTransition();
 
   return (
@@ -31,7 +29,7 @@ export function UserMenu({
       <DropdownTrigger asChild>
         <button
           type="button"
-          className="flex w-full items-center gap-3 rounded-2xl border border-transparent p-2 text-left transition-colors hover:border-line hover:bg-surface"
+          className="flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-surface"
           aria-label="Account menu"
         >
           <Avatar src={user.avatar} name={user.name} size={36} />
@@ -78,11 +76,6 @@ export function UserMenu({
         >
           {signingOut ? "Signing out…" : "Sign out"}
         </DropdownItem>
-        <div className="mt-1 rounded-xl bg-surface px-3 py-2">
-          <p className="font-code text-[0.55rem] uppercase tracking-[0.12em] text-faint">
-            Theme · {theme}
-          </p>
-        </div>
       </DropdownContent>
     </Dropdown>
   );

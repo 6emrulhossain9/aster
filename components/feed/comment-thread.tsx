@@ -24,23 +24,25 @@ export function CommentThread({
   const hiddenCount = Math.max(0, (totalCount ?? comments.length) - comments.length);
 
   return (
-    <section id="comments" className={cn("scroll-mt-24", className)} aria-label="Comments">
-      <div className="rounded-3xl border border-line bg-card p-4 shadow-card sm:p-5">
-        <h2 className="font-display text-2xl text-ink">The conversation</h2>
-        {hiddenCount > 0 ? (
-          <p className="mt-1 font-code text-[0.55rem] uppercase tracking-[0.08em] text-faint">
-            Showing {comments.length} of {totalCount} comments
-          </p>
-        ) : null}
+    <section id="comments" className={cn("scroll-mt-24 border-t border-line/60 pt-5", className)} aria-label="Comments">
+      <div>
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="font-display text-2xl text-ink">Replies</h2>
+          {hiddenCount > 0 ? (
+            <span className="font-code text-[0.55rem] uppercase tracking-[0.08em] text-faint">
+              {comments.length} of {totalCount}
+            </span>
+          ) : null}
+        </div>
         <CommentForm
           targetType={targetType}
           targetId={targetId}
           viewer={viewer}
-          className="mt-4"
-          placeholder="Add something worth reading…"
+          className="mt-3"
+          placeholder="Add a reply…"
         />
         {comments.length > 0 ? (
-          <div className="mt-6 divide-y divide-line/70 border-t border-line/70">
+          <div className="mt-4 divide-y divide-line/60 border-t border-line/60">
             {comments.map((comment) => (
               <CommentItem
                 key={comment.id}
@@ -52,8 +54,8 @@ export function CommentThread({
             ))}
           </div>
         ) : (
-          <p className="mt-5 border-t border-line/70 pt-4 text-sm leading-relaxed text-muted">
-            No replies yet. A good conversation needs someone to go first.
+          <p className="mt-4 border-t border-line/60 pt-4 text-sm leading-relaxed text-muted">
+            No replies yet.
           </p>
         )}
       </div>

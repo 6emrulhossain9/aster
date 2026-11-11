@@ -37,114 +37,96 @@ export default async function ConversationPage({
   const other = conversation.other;
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
+    <div className="flex h-[calc(100dvh-10.75rem)] flex-col overflow-hidden lg:h-[calc(100dvh-5rem)]">
+      <header className="flex items-center gap-2.5 border-b border-line/60 pb-3 sm:gap-3">
         <Link
           href="/messages"
-          className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 font-code text-[0.58rem] uppercase tracking-[0.1em] text-muted transition-colors hover:text-ink"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink"
+          aria-label="All messages"
         >
-          <ArrowLeft className="size-3.5" /> All messages
+          <ArrowLeft className="size-4" />
         </Link>
-        {conversation.isRequest ? (
-          <Badge tone="gold">
-            <Mail className="size-2.5" /> request
-          </Badge>
-        ) : null}
-      </div>
-
-      <section className="flex flex-col overflow-hidden rounded-3xl border border-line bg-card shadow-card">
-        <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
-          <div className="flex min-w-0 items-center gap-3">
+        {isGroup ? (
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-muted">
+            <Users className="size-5" />
+          </span>
+        ) : (
+          <Link href={other ? `/u/${other.handle}` : "/explore"} className="shrink-0">
+            <Avatar src={other?.avatar} name={title} size={40} />
+          </Link>
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
             {isGroup ? (
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-muted">
-                <Users className="size-5" />
-              </span>
+              <h1 className="truncate font-display text-[1.35rem] leading-none text-ink">
+                {title}
+              </h1>
             ) : (
-              <Link href={other ? `/u/${other.handle}` : "/explore"} className="shrink-0">
-                <Avatar src={other?.avatar} name={title} size={44} />
+              <Link
+                href={other ? `/u/${other.handle}` : "/explore"}
+                className="truncate font-display text-[1.35rem] leading-none text-ink hover:text-vermilion"
+              >
+                {title}
               </Link>
             )}
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                {isGroup ? (
-                  <h1 className="truncate font-display text-2xl leading-none text-ink">
-                    {title}
-                  </h1>
-                ) : (
-                  <Link
-                    href={other ? `/u/${other.handle}` : "/explore"}
-                    className="truncate font-display text-2xl leading-none text-ink hover:text-vermilion"
-                  >
-                    {title}
-                  </Link>
-                )}
-                {other?.verified ? (
-                  <BadgeCheck
-                    className="size-4 shrink-0 text-cobalt"
-                    aria-label="Verified"
-                  />
-                ) : null}
-              </div>
-              <p className="mt-1 flex items-center gap-1.5 font-code text-[0.55rem] uppercase tracking-[0.08em] text-faint">
-                {isGroup ? (
-                  <>
-                    <AvatarStack
-                      users={conversation.members}
-                      size={14}
-                      max={3}
-                      className="mr-0.5"
-                    />
-                    {conversation.members.length} people
-                  </>
-                ) : (
-                  <>@{other?.handle ?? "unknown"}</>
-                )}
-                {conversation.muted ? (
-                  <>
-                    <span aria-hidden>·</span>
-                    <span>muted</span>
-                  </>
-                ) : null}
-              </p>
-            </div>
+            {other?.verified ? (
+              <BadgeCheck
+                className="size-3.5 shrink-0 text-cobalt"
+                aria-label="Verified"
+              />
+            ) : null}
+            {conversation.isRequest ? (
+              <Badge tone="gold">
+                <Mail className="size-2.5" /> request
+              </Badge>
+            ) : null}
           </div>
-          <ConversationActions
-            conversationId={conversation.id}
-            muted={conversation.muted}
-            other={other}
-          />
-        </header>
-
-        {conversation.isRequest ? (
-          <div className="border-b border-gold/20 bg-gold-soft/30 px-4 py-3.5 sm:px-5">
-            <p className="text-sm font-medium text-ink">
-              {other?.name ?? "Someone"} wants to start a conversation.
-            </p>
-            <p className="mt-1 max-w-lg text-xs leading-relaxed text-muted">
-              They aren&apos;t in your circle yet. Accept the request to reply, or
-              decline to remove the conversation. Accepting won&apos;t follow them
-              automatically.
-            </p>
-            <div className="mt-3">
-              <RequestActions conversationId={conversation.id} />
-            </div>
-          </div>
-        ) : null}
-
-        <ConversationThread
+          <p className="mt-1 flex items-center gap-1.5 truncate font-code text-[0.54rem] uppercase tracking-[0.08em] text-faint">
+            {isGroup ? (
+              <>
+                <AvatarStack
+                  users={conversation.members}
+                  size={14}
+                  max={3}
+                  className="mr-0.5"
+                />
+                {conversation.members.length} people
+              </>
+            ) : (
+              <>@{other?.handle ?? "unknown"}</>
+            )}
+            {conversation.muted ? (
+              <>
+                <span aria-hidden>·</span>
+                <span>muted</span>
+              </>
+            ) : null}
+          </p>
+        </div>
+        <ConversationActions
           conversationId={conversation.id}
-          messages={messages}
-          viewer={viewer}
-          isGroup={isGroup}
-          canReply={!conversation.isRequest}
-          readReceipts={viewer.settings.readReceipts}
+          muted={conversation.muted}
+          other={other}
         />
-      </section>
+      </header>
 
-      <p className="px-1 text-center font-code text-[0.52rem] uppercase tracking-[0.09em] text-faint">
-        Messages are encrypted in transit and at rest in production. End-to-end
-        encryption is on the roadmap.
-      </p>
+      {conversation.isRequest ? (
+        <div className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gold-soft/30 px-3.5 py-2.5 sm:mx-6">
+          <p className="text-xs text-muted">
+            {other?.name ?? "Someone"} wants to start a conversation.
+          </p>
+          <RequestActions conversationId={conversation.id} compact />
+        </div>
+      ) : null}
+
+      <ConversationThread
+        conversationId={conversation.id}
+        messages={messages}
+        viewer={viewer}
+        isGroup={isGroup}
+        canReply={!conversation.isRequest}
+        readReceipts={viewer.settings.readReceipts}
+      />
     </div>
   );
 }

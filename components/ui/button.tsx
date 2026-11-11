@@ -8,16 +8,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary:
-          "bg-vermilion text-[#fffaf3] shadow-[0_1px_0_rgba(255,255,255,0.15)_inset,0_8px_20px_-12px_rgba(200,69,39,0.65)] hover:bg-vermilion-deep",
+        primary: "bg-vermilion text-[#fffaf3] hover:bg-vermilion-deep",
         ink: "bg-ink text-paper hover:bg-ink/90",
         outline:
-          "border border-line-strong bg-transparent text-ink hover:border-ink hover:bg-surface",
-        soft: "bg-surface text-ink border border-line hover:border-line-strong hover:bg-card",
+          "border border-line bg-transparent text-ink hover:border-line-strong hover:bg-surface",
+        soft: "bg-surface text-ink hover:bg-card",
         ghost: "text-muted hover:bg-surface hover:text-ink",
         link: "rounded-none p-0 text-cobalt underline decoration-cobalt/35 underline-offset-4 hover:decoration-cobalt",
-        danger:
-          "bg-vermilion-soft text-vermilion-deep hover:bg-vermilion/20",
+        danger: "bg-vermilion-soft text-vermilion-deep hover:bg-vermilion/20",
       },
       size: {
         sm: "h-8 px-3.5 text-[0.8rem]",

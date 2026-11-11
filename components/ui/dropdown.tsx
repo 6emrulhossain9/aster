@@ -24,7 +24,7 @@ export function DropdownContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 min-w-52 overflow-hidden rounded-2xl border border-line bg-card p-1.5 shadow-float data-[state=open]:animate-fade-in",
+          "z-50 min-w-52 overflow-hidden rounded-xl bg-card p-1.5 shadow-float data-[state=open]:animate-fade-in",
           className,
         )}
       >

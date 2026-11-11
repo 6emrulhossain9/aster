@@ -57,7 +57,7 @@ export function NewMessageDialog({
   return (
     <Modal
       title="New message"
-      description="A quiet hello is a good place to start. Pick someone you'd like to talk to."
+      description="Pick someone to write to."
       trigger={trigger}
       open={open}
       onOpenChange={(next) => {
@@ -76,7 +76,7 @@ export function NewMessageDialog({
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search by name or handle"
             aria-label="Search people to message"
-            className="h-11 w-full rounded-xl border border-line bg-surface/60 pl-10 pr-3 text-sm text-ink placeholder:text-faint focus:border-vermilion focus:outline-none focus-visible:ring-4 focus-visible:ring-vermilion/10"
+            className="h-11 w-full rounded-xl bg-surface pl-10 pr-3 text-sm text-ink placeholder:text-faint focus:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion/20"
           />
         </div>
 
@@ -89,8 +89,8 @@ export function NewMessageDialog({
                 onClick={() => setSelected(person.id)}
                 aria-pressed={selected === person.id}
                 className={cn(
-                  "flex w-full items-center gap-3 rounded-2xl border border-transparent px-3 py-2.5 text-left transition-colors hover:bg-surface",
-                  selected === person.id && "border-vermilion/25 bg-vermilion-soft/40",
+                  "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-surface",
+                  selected === person.id && "bg-vermilion-soft/50",
                 )}
               >
                 <Avatar src={person.avatar} name={person.name} size={38} />
@@ -104,21 +104,21 @@ export function NewMessageDialog({
                 </span>
                 <span
                   className={cn(
-                    "size-2 rounded-full border border-line",
-                    selected === person.id && "border-vermilion bg-vermilion",
+                    "size-2 rounded-full bg-line-strong",
+                    selected === person.id && "bg-vermilion",
                   )}
                   aria-hidden
                 />
               </button>
             ))
           ) : (
-            <p className="rounded-2xl border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
+            <p className="px-4 py-8 text-center text-sm text-muted">
               No one by that name yet.
             </p>
           )}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-line pt-4">
+        <div className="flex justify-end gap-2 border-t border-line/60 pt-4">
           <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
             Cancel
           </Button>

@@ -100,7 +100,7 @@ export default async function CommunityPage({
         <ArrowLeft className="size-3.5" /> All rooms
       </Link>
 
-      <header className="relative overflow-hidden rounded-3xl border border-line bg-card shadow-card">
+      <header className="overflow-hidden rounded-2xl bg-surface/40">
         <div className="relative h-44 sm:h-52">
           <Image
             src={community.cover}
@@ -179,8 +179,8 @@ export default async function CommunityPage({
             <Link
               href={`/communities/${community.slug}`}
               className={cn(
-                "rounded-full border border-line px-3 py-1.5 font-code text-[0.58rem] uppercase tracking-[0.06em] text-muted transition-colors hover:border-line-strong hover:text-ink",
-                !activeForum && "border-ink bg-ink text-paper hover:text-paper",
+                "rounded-full bg-surface px-3 py-1.5 font-code text-[0.58rem] uppercase tracking-[0.06em] text-muted transition-colors hover:text-ink",
+                !activeForum && "bg-ink text-paper hover:text-paper",
               )}
             >
               All forums
@@ -190,9 +190,9 @@ export default async function CommunityPage({
                 key={forum.id}
                 href={`/communities/${community.slug}?forum=${forum.slug}`}
                 className={cn(
-                  "rounded-full border border-line px-3 py-1.5 font-code text-[0.58rem] uppercase tracking-[0.06em] text-muted transition-colors hover:border-line-strong hover:text-ink",
+                  "rounded-full bg-surface px-3 py-1.5 font-code text-[0.58rem] uppercase tracking-[0.06em] text-muted transition-colors hover:text-ink",
                   activeForum?.id === forum.id &&
-                    "border-ink bg-ink text-paper hover:text-paper",
+                    "bg-ink text-paper hover:text-paper",
                 )}
               >
                 {forum.name}
@@ -200,15 +200,15 @@ export default async function CommunityPage({
             ))}
           </div>
 
-          <div className="overflow-hidden rounded-3xl border border-line bg-card shadow-card">
+          <div>
             {visibleThreads.length > 0 ? (
               visibleThreads.map((thread) => (
                 <Link
                   key={thread.id}
                   href={`/communities/${community.slug}/threads/${thread.id}`}
-                  className="group block border-b border-line last:border-b-0"
+                  className="group block border-b border-line/60 last:border-b-0"
                 >
-                  <article className="flex gap-3 px-4 py-4 transition-colors group-hover:bg-surface/60 sm:px-5">
+                  <article className="flex gap-3 py-4 transition-colors group-hover:bg-surface/30 sm:px-1">
                     <Avatar
                       src={thread.author.avatar}
                       name={thread.author.name}
@@ -235,7 +235,7 @@ export default async function CommunityPage({
                       </p>
                       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-code text-[0.54rem] uppercase tracking-[0.06em] text-faint">
                         <span>{thread.author.name}</span>
-                        <span>{formatRelativeTime(thread.lastActivityAt)} ago</span>
+                        <span>{formatRelativeTime(thread.lastActivityAt)}</span>
                         <span className="inline-flex items-center gap-1">
                           <MessageCircle className="size-3" /> {formatCount(thread.replyCount)}
                         </span>
@@ -279,26 +279,10 @@ export default async function CommunityPage({
             )}
           </div>
 
-          {community.joined ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface/50 px-4 py-3">
+          {!community.joined ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/60 pt-3">
               <p className="text-xs text-muted">
-                Have something longer to say? Threads are for the conversations worth keeping.
-              </p>
-              <ThreadComposer
-                communityId={community.id}
-                communitySlug={community.slug}
-                forums={community.forums}
-                trigger={
-                  <Button size="sm">
-                    <PenLine className="size-3.5" /> Start a thread
-                  </Button>
-                }
-              />
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface/50 px-4 py-3">
-              <p className="text-xs text-muted">
-                You&apos;re reading as a guest. Join to start threads and reply.
+                Join to start a thread or reply.
               </p>
               <JoinButton
                 communityId={community.id}
@@ -306,16 +290,16 @@ export default async function CommunityPage({
                 initialCount={community.memberCount}
               />
             </div>
-          )}
+          ) : null}
         </div>
       ) : null}
 
       {tab === "feed" ? (
         <div className="space-y-4">
           {community.joined ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface/50 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/60 pt-3">
               <p className="text-xs text-muted">
-                Share something with {community.name}. Posts are visible to members of this room.
+                Share something with {community.name}.
               </p>
               <Button asChild size="sm">
                 <Link href={`/compose?community=${community.slug}`}>
@@ -324,10 +308,8 @@ export default async function CommunityPage({
               </Button>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface/50 px-4 py-3">
-              <p className="text-xs text-muted">
-                Join the room to post with its members.
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/60 pt-3">
+              <p className="text-xs text-muted">Join the room to post.</p>
               <JoinButton
                 communityId={community.id}
                 initialJoined={community.joined}
@@ -337,7 +319,11 @@ export default async function CommunityPage({
           )}
 
           {posts.length > 0 ? (
-            posts.map((post) => <PostCard key={post.id} post={post} viewerId={user.id} />)
+            <div className="divide-y divide-line/60">
+              {posts.map((post) => (
+                <PostCard key={post.id} post={post} viewerId={user.id} />
+              ))}
+            </div>
           ) : (
             <EmptyState
               icon={<Users className="size-5" />}
@@ -369,9 +355,8 @@ export default async function CommunityPage({
 
       {tab === "about" ? (
         <div className="space-y-4">
-          <section className="rounded-3xl border border-line bg-card p-5 shadow-card">
-            <p className="eyebrow">About this room</p>
-            <p className="mt-2 text-[0.92rem] leading-relaxed text-muted">
+          <section className="border-t border-line/60 pt-5">
+            <p className="text-[0.92rem] leading-relaxed text-muted">
               {community.description}
             </p>
             <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4 sm:grid-cols-4">
@@ -399,7 +384,7 @@ export default async function CommunityPage({
             </dl>
           </section>
 
-          <section className="rounded-3xl border border-line bg-card p-5 shadow-card">
+          <section className="border-t border-line/60 pt-5">
             <div className="flex items-center gap-2">
               <ShieldCheck className="size-4 text-sage" />
               <h2 className="font-display text-2xl text-ink">Rules of the room</h2>
@@ -416,12 +401,9 @@ export default async function CommunityPage({
             </ol>
           </section>
 
-          <section className="rounded-3xl border border-line bg-card p-5 shadow-card">
-            <h2 className="font-display text-2xl text-ink">The people holding the room</h2>
-            <p className="mt-1 text-xs text-muted">
-              Moderators keep the room kind and the conversation useful.
-            </p>
-            <div className="mt-4 divide-y divide-line">
+          <section className="border-t border-line/60 pt-5">
+            <h2 className="font-display text-2xl text-ink">Moderators</h2>
+            <div className="mt-3 divide-y divide-line/60">
               {moderators.filter(Boolean).map((moderator) =>
                 moderator ? (
                   <div key={moderator.id} className="flex items-center gap-3 py-3">
@@ -452,9 +434,9 @@ export default async function CommunityPage({
             </div>
           </section>
 
-          <section className="rounded-3xl border border-line bg-card p-5 shadow-card">
-            <h2 className="font-display text-2xl text-ink">The forums</h2>
-            <div className="mt-3 divide-y divide-line">
+          <section className="border-t border-line/60 pt-5">
+            <h2 className="font-display text-2xl text-ink">Forums</h2>
+            <div className="mt-2 divide-y divide-line/60">
               {community.forums.map((forum) => (
                 <Link
                   key={forum.id}

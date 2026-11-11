@@ -11,7 +11,6 @@ import {
   Orbit,
   Play,
   Sparkles,
-  UserRound,
   Users,
 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
@@ -93,8 +92,8 @@ export default async function ProfilePage({
 
   return (
     <div className="space-y-5">
-      <section className="overflow-hidden rounded-3xl border border-line bg-card shadow-card">
-        <div className="relative h-36 bg-surface sm:h-48">
+      <section>
+        <div className="relative h-36 overflow-hidden rounded-2xl bg-surface sm:h-48">
           <Image
             src={profile.cover}
             alt=""
@@ -103,10 +102,10 @@ export default async function ProfilePage({
             sizes="(max-width: 768px) 100vw, 720px"
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-card/10 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-paper/80 via-paper/10 to-transparent" />
         </div>
 
-        <div className="px-4 pb-5 sm:px-5">
+        <div className="pb-5">
           <div className="-mt-10 flex items-end justify-between gap-3">
             <Avatar
               src={profile.avatar}
@@ -114,7 +113,6 @@ export default async function ProfilePage({
               size={86}
               ring
               orbit={profile.isOrbit}
-              className="shadow-card"
             />
             <div className="mb-1 flex flex-wrap items-center justify-end gap-2">
               {isOwn ? (
@@ -258,7 +256,7 @@ export default async function ProfilePage({
                   <Link
                     key={interest}
                     href={`/explore?q=${encodeURIComponent(interest)}`}
-                    className="rounded-full border border-line bg-surface/60 px-2.5 py-1 font-code text-[0.52rem] uppercase tracking-[0.06em] text-muted transition-colors hover:border-vermilion/30 hover:text-vermilion"
+                    className="rounded-full bg-surface px-2.5 py-1 font-code text-[0.52rem] uppercase tracking-[0.06em] text-muted transition-colors hover:text-vermilion"
                   >
                     {interest}
                   </Link>
@@ -269,7 +267,7 @@ export default async function ProfilePage({
         </div>
       </section>
 
-      <div className="sticky top-0 z-20 -mx-1 bg-paper/90 px-1 pt-1 backdrop-blur-md">
+      <div className="sticky top-14 z-20 -mx-1 bg-paper/90 px-1 pt-1 backdrop-blur-md lg:top-0">
         <TabLinks
           items={[
             { label: "Posts", href: tabHref("posts"), count: posts.length },
@@ -295,13 +293,13 @@ export default async function ProfilePage({
         <EmptyState
           icon={<Lock className="size-5" />}
           title="This profile keeps its posts close"
-          description={`Follow @${profile.handle} to see what they share. Their bio and people are still public.`}
+          description={`Follow @${profile.handle} to see what they share.`}
         />
       ) : null}
 
       {canViewContent && tab === "posts" ? (
         posts.length > 0 ? (
-          <div className="space-y-4">
+          <div className="divide-y divide-line/60">
             {posts.map((post) => (
               <PostCard key={post.id} post={post} viewerId={viewer.id} />
             ))}
@@ -312,8 +310,8 @@ export default async function ProfilePage({
             title={isOwn ? "Your first post is waiting" : "No posts yet"}
             description={
               isOwn
-                ? "Share a thought, a photograph, or a question. There is no algorithm to impress here."
-                : `${profile.name.split(" ")[0]} hasn't shared anything public yet. Check back, or say hello.`
+                ? "Share a thought, a photograph, or a question."
+                : `${profile.name.split(" ")[0]} hasn't shared anything public yet.`
             }
             action={
               isOwn ? (
@@ -335,7 +333,7 @@ export default async function ProfilePage({
               <Link
                 key={item.id}
                 href={`/post/${post.id}`}
-                className="group relative aspect-square overflow-hidden rounded-2xl border border-line bg-surface"
+                className="group relative aspect-square overflow-hidden rounded-xl bg-surface"
               >
                 <Image
                   src={item.type === "video" ? (item.poster ?? item.url) : item.url}
@@ -360,19 +358,18 @@ export default async function ProfilePage({
             description={
               isOwn
                 ? "Photographs, films, and little moving things will collect here."
-                : "When there are images or films to see, they'll appear on this shelf."
+                : "Images and films will appear on this shelf."
             }
           />
         )
       ) : null}
 
       {tab === "about" ? (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <section className="rounded-3xl border border-line bg-card p-5 shadow-card sm:col-span-2">
-            <p className="eyebrow">A little context</p>
-            <p className="mt-2 max-w-2xl whitespace-pre-line text-pretty text-[1.02rem] leading-relaxed text-ink">
+        <div className="grid gap-6 sm:grid-cols-2">
+          <section className="border-t border-line/60 pt-5 sm:col-span-2">
+            <p className="max-w-2xl whitespace-pre-line text-pretty text-[1.02rem] leading-relaxed text-ink">
               {profile.bio ||
-                `${profile.name} is still deciding what to say here. Sometimes presence is enough.`}
+                `${profile.name} hasn't written a bio yet.`}
             </p>
             {isOwn ? (
               <Button asChild variant="soft" size="sm" className="mt-4">
@@ -381,8 +378,8 @@ export default async function ProfilePage({
             ) : null}
           </section>
 
-          <section className="rounded-3xl border border-line bg-card p-5">
-            <p className="eyebrow">Details</p>
+          <section className="border-t border-line/60 pt-5">
+            <h2 className="font-display text-xl text-ink">Details</h2>
             <dl className="mt-3 space-y-3 text-sm">
               <div className="flex items-start justify-between gap-4">
                 <dt className="text-faint">Location</dt>
@@ -424,15 +421,15 @@ export default async function ProfilePage({
             </dl>
           </section>
 
-          <section className="rounded-3xl border border-line bg-card p-5">
-            <p className="eyebrow">Interests</p>
+          <section className="border-t border-line/60 pt-5">
+            <h2 className="font-display text-xl text-ink">Interests</h2>
             {profile.interests.length > 0 ? (
               <div className="mt-3 flex flex-wrap gap-2">
                 {profile.interests.map((interest) => (
                   <Link
                     key={interest}
                     href={`/explore?q=${encodeURIComponent(interest)}`}
-                    className="rounded-full border border-line bg-surface/60 px-3 py-1.5 text-xs text-muted transition-colors hover:border-vermilion/30 hover:text-vermilion"
+                    className="rounded-full bg-surface px-3 py-1.5 text-xs text-muted transition-colors hover:text-vermilion"
                   >
                     {interest}
                   </Link>
@@ -445,7 +442,7 @@ export default async function ProfilePage({
             )}
 
             {profile.mutualInterests.length > 0 && !isOwn ? (
-              <div className="mt-4 rounded-2xl border border-sage/20 bg-sage-soft/40 px-3 py-2.5">
+              <div className="mt-4 rounded-xl bg-sage-soft/40 px-3 py-2.5">
                 <p className="font-code text-[0.52rem] uppercase tracking-[0.08em] text-sage">
                   Shared ground
                 </p>
@@ -456,27 +453,10 @@ export default async function ProfilePage({
             ) : null}
 
             {profile.isOrbit && !isOwn ? (
-              <div className="mt-4 flex items-start gap-2 rounded-2xl border border-vermilion/20 bg-vermilion-soft/30 px-3 py-2.5">
-                <Orbit className="mt-0.5 size-3.5 shrink-0 text-vermilion" />
-                <p className="text-xs leading-relaxed text-muted">
-                  You keep {profile.name.split(" ")[0]} in your orbit. Their
-                  close-friends posts can reach you.
-                </p>
-              </div>
-            ) : null}
-
-            {isOwn ? (
-              <div className="mt-4 flex items-start gap-2 rounded-2xl border border-line bg-surface/60 px-3 py-2.5">
-                <UserRound className="mt-0.5 size-3.5 shrink-0 text-muted" />
-                <p className="text-xs leading-relaxed text-muted">
-                  This is your public face. Edit your details, portrait, and privacy
-                  in{" "}
-                  <Link href="/settings" className="text-cobalt hover:underline">
-                    Settings
-                  </Link>
-                  .
-                </p>
-              </div>
+              <p className="mt-3 flex items-center gap-1.5 text-xs text-muted">
+                <Orbit className="size-3.5 text-vermilion" />
+                In your orbit — close-friends posts can reach you.
+              </p>
             ) : null}
           </section>
         </div>
@@ -492,7 +472,7 @@ export default async function ProfilePage({
           }
           emptyDescription={
             tab === "followers"
-              ? "Follows arrive slowly. Keep showing up as yourself."
+              ? "Follows arrive slowly."
               : `${profile.name.split(" ")[0]} hasn't followed anyone yet.`
           }
         />
@@ -517,18 +497,15 @@ function PeopleList({
   return (
     <section>
       <div className="mb-2.5 flex items-end justify-between gap-3">
-        <div>
-          <p className="eyebrow">People</p>
-          <h2 className="mt-1 font-display text-2xl text-ink">{title}</h2>
-        </div>
+        <h2 className="font-display text-2xl text-ink">{title}</h2>
         <span className="font-code text-[0.54rem] uppercase tracking-[0.08em] text-faint">
           {people.length} shown
         </span>
       </div>
       {people.length > 0 ? (
-        <div className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-card shadow-card">
+        <div className="divide-y divide-line/60">
           {people.map((person) => (
-            <div key={person.id} className="flex items-start gap-3 p-4">
+            <div key={person.id} className="flex items-start gap-3 py-4">
               <Link href={`/u/${person.handle}`} className="shrink-0">
                 <Avatar
                   src={person.avatar}

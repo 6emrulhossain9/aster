@@ -203,7 +203,7 @@ export default async function LandingPage() {
             ].map((feature) => (
               <article
                 key={feature.title}
-                className="group rounded-3xl border border-line bg-card p-6 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-line-strong"
+                className="group border-t border-line/70 pt-5"
               >
                 <div className="flex items-start justify-between">
                   <feature.icon className={`size-6 ${feature.tone}`} strokeWidth={1.6} />
@@ -291,12 +291,12 @@ export default async function LandingPage() {
             {[
               [ShieldCheck, "Private by default", "Message requests, per-post visibility, and a close-friends circle that means something."],
               [Feather, "No engagement traps", "No streaks, no public likes leaderboard, no push notification begging you to come back."],
-              [Compass, "Portable identity", "Your profile, posts, and bookmarks are yours. Export is a first-class feature, not a hostage negotiation."],
+              [Compass, "Portable identity", "Your profile, posts, and bookmarks are yours."],
               [Orbit, "Small is a feature", "A feed that runs out is a feed that respects your time. There is life after the last post."],
             ].map(([Icon, title, body]) => {
               const FeatureIcon = Icon as typeof Feather;
               return (
-                <div key={String(title)} className="rounded-2xl border border-white/12 bg-white/[0.035] p-5">
+                <div key={String(title)} className="border-t border-white/15 pt-4">
                   <FeatureIcon className="size-5 text-[#e6a184]" strokeWidth={1.6} />
                   <h3 className="mt-5 font-display text-2xl">{String(title)}</h3>
                   <p className="mt-2 text-xs leading-relaxed text-[#bfb19e]">{String(body)}</p>
@@ -308,9 +308,7 @@ export default async function LandingPage() {
       </section>
 
       <section className="mx-auto max-w-[1280px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
-        <div className="relative overflow-hidden rounded-[2.5rem] border border-line bg-surface px-6 py-16 text-center sm:px-12">
-          <div className="absolute left-1/2 top-0 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border border-line/70" aria-hidden />
-          <div className="absolute left-1/2 top-0 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full border border-line/40" aria-hidden />
+        <div className="relative py-8 text-center">
           <div className="relative">
             <p className="eyebrow">The door is open</p>
             <h2 className="mx-auto mt-4 max-w-[17ch] text-balance font-display text-[3rem] leading-[0.94] text-ink sm:text-[4rem]">
@@ -332,7 +330,7 @@ export default async function LandingPage() {
               ) : null}
               <Link
                 href={session ? "/explore" : "/signup"}
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-line-strong px-6 text-sm font-medium text-ink transition-colors hover:border-ink"
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-surface px-6 text-sm font-medium text-ink transition-colors hover:bg-card"
               >
                 {session ? "Explore something new" : "Make it yours"}
               </Link>

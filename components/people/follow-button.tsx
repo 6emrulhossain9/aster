@@ -96,8 +96,8 @@ export function FollowButton({
           aria-pressed={orbit}
           title={orbit ? "Remove from orbit" : "Add to orbit"}
           className={cn(
-            "border border-line",
-            orbit && "border-vermilion/30 bg-vermilion-soft text-vermilion",
+            "bg-surface",
+            orbit && "bg-vermilion-soft text-vermilion",
           )}
         >
           <Orbit className="size-3.5" />

@@ -118,7 +118,7 @@ export function ComposerForm({
         toast({ title: "Post not published", description: result.error, tone: "error" });
         return;
       }
-      toast({ title: "Published", description: "Your corner of Aster just got a little fuller.", tone: "success" });
+      toast({ title: "Published", tone: "success" });
       router.push(`/post/${result.postId}`);
       router.refresh();
     });
@@ -134,7 +134,7 @@ export function ComposerForm({
   ];
 
   return (
-    <form onSubmit={submit} className="rounded-3xl border border-line bg-card p-4 shadow-card sm:p-6">
+    <form onSubmit={submit}>
       <div className="flex items-center gap-3">
         <Avatar src={viewer.avatar} name={viewer.name} size={42} />
         <div className="min-w-0 flex-1">
@@ -167,7 +167,7 @@ export function ComposerForm({
       {media.length > 0 ? (
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {media.map((item) => (
-            <div key={item.id} className="group relative aspect-square overflow-hidden rounded-xl border border-line bg-surface">
+            <div key={item.id} className="group relative aspect-square overflow-hidden rounded-xl bg-surface">
               <Image src={item.url} alt={item.alt} fill sizes="160px" className="object-cover" />
               <button
                 type="button"
@@ -183,7 +183,7 @@ export function ComposerForm({
       ) : null}
 
       {poll ? (
-        <div className="mt-4 rounded-2xl border border-line bg-surface/60 p-4">
+        <div className="mt-4 rounded-xl bg-surface/60 p-4">
           <div className="flex items-center justify-between">
             <p className="font-code text-[0.6rem] uppercase tracking-[0.1em] text-faint">Poll</p>
             <button
@@ -215,7 +215,7 @@ export function ComposerForm({
                   maxLength={80}
                   placeholder={`Option ${index + 1}`}
                   aria-label={`Poll option ${index + 1}`}
-                  className="h-9 flex-1 rounded-lg border border-line bg-card px-3 text-sm text-ink placeholder:text-faint focus:border-vermilion focus:outline-none"
+                  className="h-9 flex-1 rounded-lg bg-card px-3 text-sm text-ink placeholder:text-faint focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion/20"
                 />
                 {pollOptions.length > 2 ? (
                   <button
@@ -253,11 +253,11 @@ export function ComposerForm({
           value={tags}
           onChange={(event) => setTags(event.target.value)}
           placeholder="design, slowweb, ceramics — up to five"
-          className="mt-1.5 h-9 w-full rounded-lg border border-line bg-surface/60 px-3 font-code text-[0.72rem] text-ink placeholder:text-faint focus:border-vermilion focus:outline-none"
+          className="mt-1.5 h-9 w-full rounded-lg bg-surface/60 px-3 font-code text-[0.72rem] text-ink placeholder:text-faint focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion/20"
         />
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-line/60 pt-4">
         <div className="flex flex-wrap items-center gap-2">
           <input
             ref={fileRef}
@@ -271,7 +271,7 @@ export function ComposerForm({
           <label
             htmlFor="composer-images"
             className={cn(
-              "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 text-xs text-muted transition-colors hover:border-line-strong hover:text-ink",
+              "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-surface px-3 text-xs text-muted transition-colors hover:text-ink",
               (media.length >= 4 || uploading) && "pointer-events-none opacity-50",
             )}
           >
@@ -282,8 +282,8 @@ export function ComposerForm({
             type="button"
             onClick={() => setPoll((value) => !value)}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-full border border-line px-3 text-xs text-muted transition-colors hover:border-line-strong hover:text-ink",
-              poll && "border-vermilion/40 bg-vermilion-soft text-vermilion-deep",
+              "inline-flex h-8 items-center gap-1.5 rounded-full bg-surface px-3 text-xs text-muted transition-colors hover:text-ink",
+              poll && "bg-vermilion-soft text-vermilion-deep",
             )}
           >
             <Plus className="size-3.5" /> Poll
@@ -296,7 +296,7 @@ export function ComposerForm({
               if (next !== "community") setCommunityId("");
             }}
             aria-label="Who can see this post"
-            className="h-8 rounded-full border border-line bg-transparent px-2 text-xs text-muted focus:border-vermilion focus:outline-none"
+            className="h-8 rounded-full bg-surface px-2 text-xs text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion/20"
           >
             {audience.map((item) => (
               <option key={item.value} value={item.value}>
@@ -309,7 +309,7 @@ export function ComposerForm({
               value={communityId}
               onChange={(event) => setCommunityId(event.target.value)}
               aria-label="Choose a community"
-              className="h-8 max-w-40 rounded-full border border-line bg-transparent px-2 text-xs text-muted focus:border-vermilion focus:outline-none"
+              className="h-8 max-w-40 rounded-full bg-surface px-2 text-xs text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion/20"
             >
               <option value="">Choose a room</option>
               {communities.map((community) => (

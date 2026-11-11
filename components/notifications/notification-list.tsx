@@ -71,7 +71,7 @@ export function MarkAllReadButton({ unread }: { unread: number }) {
           router.refresh();
         });
       }}
-      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-card px-3.5 text-xs font-medium text-muted transition-colors hover:border-ink/20 hover:text-ink disabled:opacity-50"
+      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 text-xs font-medium text-muted transition-colors hover:text-ink disabled:opacity-50"
     >
       {pending ? (
         <Loader2 className="size-3.5 animate-spin" />
@@ -91,7 +91,7 @@ export function NotificationList({
   const router = useRouter();
 
   return (
-    <div className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-card shadow-card">
+    <div className="divide-y divide-line/60">
       {notifications.map((notification) => {
         const Icon = icons[notification.type];
         return (
@@ -106,7 +106,7 @@ export function NotificationList({
               }
             }}
             className={cn(
-              "group flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-surface/70",
+              "group flex items-start gap-3 py-3.5 transition-colors hover:bg-surface/30",
               !notification.read && "bg-vermilion-soft/10",
             )}
           >
@@ -118,13 +118,13 @@ export function NotificationList({
                   size={40}
                 />
               ) : (
-                <span className="flex size-10 items-center justify-center rounded-full border border-line bg-surface">
+                <span className="flex size-10 items-center justify-center rounded-full bg-surface">
                   <Sparkles className="size-4 text-gold" />
                 </span>
               )}
               <span
                 className={cn(
-                  "absolute -bottom-1 -right-1 flex size-5 items-center justify-center rounded-full ring-2 ring-card",
+                  "absolute -bottom-1 -right-1 flex size-5 items-center justify-center rounded-full ring-2 ring-paper",
                   tones[notification.type],
                 )}
               >

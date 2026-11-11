@@ -170,7 +170,7 @@ export function PostActions({
   };
 
   return (
-    <div className="flex items-center justify-between border-t border-line/70 px-3 py-1.5">
+    <div className="mt-3 flex items-center justify-between border-t border-line/60 py-1.5">
       <Link
         href={commentHref}
         className="inline-flex h-8 items-center gap-1.5 rounded-full px-2 text-muted transition-colors hover:bg-surface hover:text-ink"

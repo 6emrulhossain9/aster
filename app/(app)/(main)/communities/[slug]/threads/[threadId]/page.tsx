@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FollowButton } from "@/components/people/follow-button";
 import { JoinButton } from "@/components/communities/join-button";
@@ -76,8 +75,8 @@ export default async function ThreadPage({
         </div>
       </div>
 
-      <article className="overflow-hidden rounded-3xl border border-line bg-card shadow-card">
-        <header className="border-b border-line px-5 py-5 sm:px-6">
+      <article>
+        <header className="border-b border-line/60 pb-5">
           <div className="flex flex-wrap items-center gap-1.5">
             {thread.pinned ? (
               <Badge tone="gold">
@@ -108,7 +107,7 @@ export default async function ThreadPage({
                   {thread.author.name}
                 </Link>
                 <p className="mt-0.5 font-code text-[0.55rem] uppercase tracking-[0.08em] text-faint">
-                  @{thread.author.handle} · {formatRelativeTime(thread.createdAt)} ago
+                  @{thread.author.handle} · {formatRelativeTime(thread.createdAt)}
                 </p>
               </div>
               {thread.authorId !== user.id ? (
@@ -133,10 +132,10 @@ export default async function ThreadPage({
             </div>
           </div>
         </header>
-        <div className="px-5 py-6 sm:px-6">
+        <div className="py-5">
           <div className="prose-editorial whitespace-pre-line">{thread.body}</div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface/50 px-5 py-3.5 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/60 py-3">
           <Link
             href={`/communities/${community.slug}`}
             className="inline-flex items-center gap-2 text-xs text-muted transition-colors hover:text-ink"
@@ -161,23 +160,20 @@ export default async function ThreadPage({
         </div>
       </article>
 
-      <section aria-label="Replies" className="rounded-3xl border border-line bg-card p-4 shadow-card sm:p-6">
+      <section aria-label="Replies" className="border-t border-line/60 pt-5">
         <div className="flex items-end justify-between gap-3">
-          <div>
-            <p className="eyebrow">The conversation</p>
-            <h2 className="mt-1 font-display text-2xl text-ink">
-              {formatCount(thread.replyCount)} replies
-            </h2>
-          </div>
+          <h2 className="font-display text-2xl text-ink">
+            {formatCount(thread.replyCount)} replies
+          </h2>
           <span className="text-right font-code text-[0.55rem] uppercase leading-relaxed tracking-[0.08em] text-faint">
             {thread.replies.length < thread.replyCount
-              ? `showing ${thread.replies.length} of ${formatCount(thread.replyCount)} replies`
+              ? `showing ${thread.replies.length}`
               : "oldest first"}
           </span>
         </div>
 
         {thread.replies.length > 0 ? (
-          <div className="mt-5 divide-y divide-line/70 border-t border-line/70">
+          <div className="mt-4 divide-y divide-line/60 border-t border-line/60">
             {thread.replies.map((reply) => (
               <div key={reply.id} className="flex gap-3 py-4">
                 <Link href={`/u/${reply.author.handle}`} className="shrink-0">
@@ -219,22 +215,22 @@ export default async function ThreadPage({
             <EmptyState
               icon={<MessageCircle className="size-5" />}
               title="No replies yet"
-              description="Be the first to add something useful, curious, or kind."
-              className="border-line py-10"
+              description="Be the first to reply."
+              className="py-8"
             />
           </div>
         )}
 
-        <div className="mt-5 border-t border-line pt-5">
+        <div className="mt-5 border-t border-line/60 pt-5">
           {community.joined ? (
             <ThreadReplyForm
               threadId={thread.id}
               viewer={{ name: user.name, avatar: user.avatar }}
             />
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface/60 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs leading-relaxed text-muted">
-                Join {community.name} to reply and take part in the room.
+                Join {community.name} to reply.
               </p>
               <JoinButton
                 communityId={community.id}
@@ -247,7 +243,7 @@ export default async function ThreadPage({
       </section>
 
       {related.length > 0 ? (
-        <section className="rounded-3xl border border-line bg-surface/50 p-4 sm:p-5">
+        <section className="border-t border-line/60 pt-5">
           <div className="flex items-end justify-between gap-3">
             <h2 className="font-display text-2xl text-ink">More from the room</h2>
             <Link
@@ -257,7 +253,7 @@ export default async function ThreadPage({
               All threads
             </Link>
           </div>
-          <div className="mt-3 divide-y divide-line">
+          <div className="mt-2 divide-y divide-line/60">
             {related.map((item) => (
               <Link
                 key={item.id}
@@ -280,14 +276,6 @@ export default async function ThreadPage({
           </div>
         </section>
       ) : null}
-
-      <div className="flex justify-center pb-4">
-        <Button asChild variant="outline" size="sm">
-          <Link href={`/communities/${community.slug}`}>
-            <ArrowLeft className="size-3.5" /> Back to {community.name}
-          </Link>
-        </Button>
-      </div>
     </div>
   );
 }

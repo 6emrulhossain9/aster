@@ -46,7 +46,7 @@ export function ThreadReplyForm({
           maxLength={2000}
           placeholder="Add to the thread…"
           aria-label="Your reply"
-          className="w-full resize-none rounded-2xl border border-line bg-card px-3.5 py-3 text-sm leading-relaxed text-ink placeholder:text-faint focus:border-vermilion focus:outline-none"
+          className="w-full resize-none rounded-xl bg-surface px-3.5 py-3 text-sm leading-relaxed text-ink placeholder:text-faint focus:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion/20"
         />
         <div className="mt-2 flex items-center justify-between">
           <span className="font-code text-[0.55rem] text-faint">{body.length}/2000</span>

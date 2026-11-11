@@ -1,20 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  ArrowRight,
-  Bookmark,
-  FolderOpen,
-  FolderPlus,
-  Sparkles,
-} from "lucide-react";
+import { Bookmark, FolderOpen, FolderPlus, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { BookmarkCard } from "@/components/bookmarks/bookmark-card";
 import { CreateCollectionDialog } from "@/components/bookmarks/create-collection-dialog";
 import { getBookmarkData } from "@/lib/demo/queries";
 import { requireOnboardedUser } from "@/lib/session";
-import { cn, formatRelativeTime } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Bookmarks" };
 
@@ -43,7 +37,6 @@ export default async function BookmarksPage({
     return bDate.localeCompare(aDate);
   });
 
-  const unsorted = data.bookmarkEntries.filter((entry) => !entry.collectionId);
   const posts = selected
     ? [...selected.posts].sort((a, b) => {
         const aDate = entryMap.get(a.id)?.createdAt ?? "";
@@ -53,18 +46,11 @@ export default async function BookmarksPage({
     : allSaved;
 
   return (
-    <div className="space-y-5">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="eyebrow">Things worth keeping</p>
-          <h1 className="mt-1.5 font-display text-[2.5rem] leading-none text-ink sm:text-[2.9rem]">
-            Bookmarks
-          </h1>
-          <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
-            A shelf for the posts you want to return to. Sort them into collections
-            or leave them loose.
-          </p>
-        </div>
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-[2.5rem] leading-none text-ink sm:text-[2.9rem]">
+          Bookmarks
+        </h1>
         <CreateCollectionDialog
           trigger={
             <Button>
@@ -77,10 +63,7 @@ export default async function BookmarksPage({
       {data.collections.length > 0 ? (
         <section>
           <div className="mb-2.5 flex items-end justify-between gap-3">
-            <div>
-              <p className="eyebrow">Shelves</p>
-              <h2 className="mt-1 font-display text-2xl text-ink">Your collections</h2>
-            </div>
+            <h2 className="font-display text-2xl text-ink">Collections</h2>
             <span className="font-code text-[0.55rem] uppercase tracking-[0.08em] text-faint">
               {data.collections.length} shelves
             </span>
@@ -94,8 +77,8 @@ export default async function BookmarksPage({
                   href={`/bookmarks?collection=${collection.id}`}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group relative flex min-h-28 overflow-hidden rounded-2xl border border-line bg-card transition-all hover:-translate-y-0.5 hover:shadow-card",
-                    active && "border-vermilion/50 ring-2 ring-vermilion/15",
+                    "group relative flex min-h-28 overflow-hidden rounded-2xl bg-surface/50 transition-colors hover:bg-surface",
+                    active && "ring-1 ring-vermilion/30",
                   )}
                 >
                   <Image
@@ -103,7 +86,7 @@ export default async function BookmarksPage({
                     alt=""
                     fill
                     sizes="(max-width: 640px) 100vw, 360px"
-                    className="object-cover opacity-25 transition-transform duration-500 group-hover:scale-[1.03]"
+                    className="object-cover opacity-20 transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                   <span className="absolute inset-0 bg-gradient-to-r from-card via-card/90 to-card/30" />
                   <span className="relative flex w-full flex-col justify-between p-3.5">
@@ -140,20 +123,10 @@ export default async function BookmarksPage({
       ) : null}
 
       <section>
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="eyebrow">
-              {selected ? "Selected shelf" : "Everything you kept"}
-            </p>
-            <h2 className="mt-1 font-display text-2xl text-ink">
-              {selected ? selected.name : "All saved"}
-            </h2>
-            {selected?.description ? (
-              <p className="mt-1 max-w-md text-xs leading-relaxed text-muted">
-                {selected.description}
-              </p>
-            ) : null}
-          </div>
+        <div className="mb-1 flex flex-wrap items-end justify-between gap-3 border-b border-line/60 pb-2">
+          <h2 className="font-display text-2xl text-ink">
+            {selected ? selected.name : "All saved"}
+          </h2>
           <div className="flex items-center gap-3">
             <span className="font-code text-[0.55rem] uppercase tracking-[0.08em] text-faint">
               {posts.length} {posts.length === 1 ? "post" : "posts"}
@@ -170,7 +143,7 @@ export default async function BookmarksPage({
         </div>
 
         {posts.length > 0 ? (
-          <div className="space-y-3.5">
+          <div>
             {posts.map((post) => {
               const entry = entryMap.get(post.id);
               return (
@@ -192,17 +165,11 @@ export default async function BookmarksPage({
         ) : (
           <EmptyState
             icon={<Bookmark className="size-5" />}
-            title={
-              selected
-                ? "This shelf is empty"
-                : data.allSavedPosts.length === 0
-                  ? "Nothing saved yet"
-                  : "Nothing in this view"
-            }
+            title={selected ? "This shelf is empty" : "Nothing saved yet"}
             description={
               selected
-                ? "Move a saved post here from any bookmark's menu, or keep browsing."
-                : "Tap the bookmark on any post to keep it. Collections can wait until you have something worth sorting."
+                ? "Move a post here from its bookmark menu."
+                : "Tap the bookmark on any post to keep it."
             }
             action={
               <Button asChild variant="soft">
@@ -214,22 +181,6 @@ export default async function BookmarksPage({
           />
         )}
       </section>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface/50 px-4 py-3.5">
-        <p className="text-xs leading-relaxed text-muted">
-          Saved posts are private to you. Removing a post from a collection keeps it
-          in your saved posts.
-        </p>
-        {unsorted.length > 0 ? (
-          <span className="inline-flex items-center gap-1.5 font-code text-[0.52rem] uppercase tracking-[0.08em] text-faint">
-            {unsorted.length} unsorted <ArrowRight className="size-3" />
-          </span>
-        ) : null}
-      </div>
-
-      <p className="px-1 text-center font-code text-[0.52rem] uppercase tracking-[0.08em] text-faint">
-        Last saved {allSaved[0] ? formatRelativeTime(entryMap.get(allSaved[0].id)?.createdAt ?? allSaved[0].createdAt) : "never"}
-      </p>
     </div>
   );
 }

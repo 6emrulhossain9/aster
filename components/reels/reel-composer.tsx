@@ -126,7 +126,7 @@ export function ReelComposer({ viewerName }: { viewerName: string }) {
 
       <Modal
         title="Share a reel"
-        description="A short vertical video. Keep it under 50 MB. Uploaded securely to your media library."
+        description="Vertical video, up to 50 MB."
         open={open}
         onOpenChange={(next) => (next ? setOpen(true) : close())}
       >
@@ -139,7 +139,7 @@ export function ReelComposer({ viewerName }: { viewerName: string }) {
             onChange={(event) => chooseFile(event.target.files?.[0] ?? null)}
           />
           {preview ? (
-            <div className="relative mx-auto aspect-[9/16] max-h-[46vh] w-fit overflow-hidden rounded-2xl border border-line bg-ink">
+            <div className="relative mx-auto aspect-[9/16] max-h-[46vh] w-fit overflow-hidden rounded-2xl bg-ink">
               <video src={preview} muted playsInline controls className="h-full w-auto" />
               <button
                 type="button"
@@ -154,7 +154,7 @@ export function ReelComposer({ viewerName }: { viewerName: string }) {
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong bg-surface/60 text-muted transition-colors hover:border-vermilion hover:text-ink"
+              className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-2xl bg-surface/60 text-muted transition-colors hover:bg-surface hover:text-ink"
             >
               <Upload className="size-6" />
               <span className="text-sm">Choose a vertical video</span>

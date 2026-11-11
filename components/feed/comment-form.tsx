@@ -60,7 +60,7 @@ export function CommentForm({
         className="mt-0.5"
       />
       <div className="min-w-0 flex-1">
-        <div className="flex items-end gap-2 rounded-2xl border border-line bg-card p-1.5 pl-3 transition-colors focus-within:border-vermilion/60">
+        <div className="flex items-end gap-2 rounded-xl bg-surface p-1.5 pl-3 transition-[background-color,box-shadow] focus-within:bg-card focus-within:ring-2 focus-within:ring-vermilion/15">
           <textarea
             value={body}
             onChange={(event) => setBody(event.target.value)}

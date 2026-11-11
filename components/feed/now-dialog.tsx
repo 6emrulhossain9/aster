@@ -62,7 +62,7 @@ export function NowDialog({
   return (
     <Modal
       title="Set a Now"
-      description="A small signal of what you're doing right now. It fades automatically, so it never becomes a performance."
+      description="Lasts a few hours."
       trigger={trigger}
       open={open}
       onOpenChange={setOpen}
@@ -78,7 +78,7 @@ export function NowDialog({
                 onClick={() => setEmoji(item)}
                 aria-pressed={emoji === item}
                 className={cn(
-                  "flex size-9 items-center justify-center rounded-xl border border-line bg-card text-base transition-colors hover:border-vermilion/40",
+                  "flex size-9 items-center justify-center rounded-xl bg-surface text-base transition-colors hover:bg-card",
                   emoji === item && "border-vermilion bg-vermilion-soft",
                 )}
               >
@@ -97,7 +97,7 @@ export function NowDialog({
             onChange={(event) => setText(event.target.value)}
             maxLength={80}
             placeholder="free for a coffee walk"
-            className="h-11 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-ink placeholder:text-faint focus:border-vermilion focus:outline-none"
+            className="h-11 w-full rounded-xl bg-surface px-3.5 text-sm text-ink placeholder:text-faint focus:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion/20"
           />
           <p className="mt-1 text-right font-code text-[0.55rem] text-faint">{text.length}/80</p>
         </div>
@@ -109,7 +109,7 @@ export function NowDialog({
             id="now-hours"
             value={hours}
             onChange={(event) => setHours(Number(event.target.value))}
-            className="h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-ink focus:border-vermilion focus:outline-none"
+            className="h-11 w-full rounded-xl bg-surface px-3 text-sm text-ink focus:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion/20"
           >
             <option value={1}>1 hour</option>
             <option value={2}>2 hours</option>

@@ -54,7 +54,7 @@ export function ProfileMenu({
         <DropdownTrigger asChild>
           <button
             type="button"
-            className="flex size-9 items-center justify-center rounded-full border border-line bg-card text-muted transition-colors hover:border-ink/20 hover:text-ink"
+            className="flex size-9 items-center justify-center rounded-full bg-surface text-muted transition-colors hover:bg-card hover:text-ink"
             aria-label="Profile options"
           >
             <MoreHorizontal className="size-4" />

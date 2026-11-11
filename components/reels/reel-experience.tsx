@@ -80,9 +80,9 @@ export function ReelExperience({
 
   if (!reel) {
     return (
-      <div className="rounded-3xl border border-dashed border-line-strong bg-surface/50 px-6 py-16 text-center">
-        <p className="font-display text-3xl text-ink">The shelf is empty.</p>
-        <p className="mt-2 text-sm text-muted">Share the first reel and give us something to watch.</p>
+      <div className="flex flex-col items-center px-6 py-16 text-center">
+        <p className="font-display text-3xl text-ink">No reels yet</p>
+        <p className="mt-2 text-sm text-muted">Share the first one.</p>
       </div>
     );
   }
@@ -157,7 +157,7 @@ export function ReelExperience({
   };
 
   return (
-    <div className="overflow-hidden rounded-[2rem] border border-line bg-card shadow-card">
+    <div className="overflow-hidden rounded-2xl bg-surface/30">
       <div className="grid lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
         <div className="relative flex flex-col bg-[#14110e]">
           <div className="relative mx-auto aspect-[9/16] max-h-[72vh] w-full overflow-hidden">
@@ -219,7 +219,7 @@ export function ReelExperience({
         </div>
 
         <div className="flex min-h-[420px] flex-col">
-          <div className="flex items-start gap-3 border-b border-line px-4 py-4 sm:px-5">
+          <div className="flex items-start gap-3 border-b border-line/60 px-4 py-4 sm:px-5">
             <Link href={`/u/${reel.author.handle}`} className="shrink-0">
               <Avatar
                 src={reel.author.avatar}
@@ -239,7 +239,7 @@ export function ReelExperience({
                 {reel.author.verified ? <Badge tone="cobalt">verified</Badge> : null}
               </div>
               <p className="mt-0.5 font-code text-[0.56rem] uppercase tracking-[0.07em] text-faint">
-                @{reel.author.handle} · {formatRelativeTime(reel.createdAt)} ago
+                @{reel.author.handle} · {formatRelativeTime(reel.createdAt)}
               </p>
             </div>
             {reel.authorId !== viewer.id ? (
@@ -289,7 +289,7 @@ export function ReelExperience({
               <Music2 className="size-3 text-sage" /> {reel.audioLabel}
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center gap-1 border-t border-line pt-4">
+            <div className="mt-5 flex flex-wrap items-center gap-1 border-t border-line/60 pt-4">
               <button
                 type="button"
                 onClick={toggleLike}
@@ -338,7 +338,7 @@ export function ReelExperience({
             </div>
 
             {panelOpen ? (
-              <div className="mt-4 rounded-2xl border border-line bg-surface/50 p-3.5">
+              <div className="mt-4 rounded-xl bg-surface/50 p-3.5">
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="font-display text-xl text-ink">
@@ -346,7 +346,7 @@ export function ReelExperience({
                     </h2>
                     {reelComments.length < reel.commentCount ? (
                       <p className="mt-0.5 font-code text-[0.52rem] uppercase tracking-[0.08em] text-faint">
-                        Showing {reelComments.length} of {formatCount(reel.commentCount)} comments
+                        {reelComments.length} of {formatCount(reel.commentCount)}
                       </p>
                     ) : null}
                   </div>
@@ -365,14 +365,14 @@ export function ReelExperience({
                   className="mt-3"
                   placeholder="Add a thought…"
                 />
-                <div className="mt-3 max-h-64 divide-y divide-line/70 overflow-y-auto border-t border-line/70">
+                <div className="mt-3 max-h-64 divide-y divide-line/60 overflow-y-auto border-t border-line/60">
                   {reelComments.length > 0 ? (
                     reelComments.map((comment) => (
                       <ReelComment key={comment.id} comment={comment} />
                     ))
                   ) : (
                     <p className="py-4 text-xs leading-relaxed text-muted">
-                      No comments yet. Say the first true thing.
+                      No comments yet.
                     </p>
                   )}
                 </div>
@@ -381,7 +381,7 @@ export function ReelExperience({
               <button
                 type="button"
                 onClick={() => setPanelOpen(true)}
-                className="mt-4 flex w-full items-center justify-between rounded-2xl border border-line bg-surface/60 px-4 py-3 text-left transition-colors hover:border-line-strong"
+                className="mt-4 flex w-full items-center justify-between rounded-xl bg-surface/60 px-4 py-3 text-left transition-colors hover:bg-surface"
               >
                 <span className="text-xs text-muted">
                   {reelComments.length > 0
@@ -395,7 +395,7 @@ export function ReelExperience({
             )}
           </div>
 
-          <div className="border-t border-line bg-surface/40 px-4 py-3 sm:px-5">
+          <div className="border-t border-line/60 bg-surface/30 px-4 py-3 sm:px-5">
             <Link
               href={`/u/${reel.author.handle}`}
               className="inline-flex items-center gap-1.5 font-code text-[0.55rem] uppercase tracking-[0.08em] text-muted hover:text-vermilion"

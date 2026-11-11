@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Info } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { ComposerForm } from "@/components/compose/composer-form";
 import { getJoinedCommunities } from "@/lib/demo/queries";
 import { requireOnboardedUser } from "@/lib/session";
@@ -28,9 +28,6 @@ export default async function ComposePage({
         >
           <ArrowLeft className="size-3.5" /> Back to feed
         </Link>
-        <p className="font-code text-[0.58rem] uppercase tracking-[0.1em] text-faint">
-          Drafts stay on this device
-        </p>
       </div>
 
       <header>
@@ -39,15 +36,6 @@ export default async function ComposePage({
           Put something good into the world.
         </h1>
       </header>
-
-      <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-surface/60 px-4 py-3">
-        <Info className="mt-0.5 size-3.5 shrink-0 text-cobalt" />
-        <p className="text-xs leading-relaxed text-muted">
-          Posts are visible to the audience you choose. You can delete your own posts
-          at any time. Uploaded media is stored in Aster&apos;s Supabase Storage
-          bucket and served over HTTPS.
-        </p>
-      </div>
 
       <ComposerForm
         viewer={{ name: user.name, avatar: user.avatar }}

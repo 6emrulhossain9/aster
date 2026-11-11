@@ -122,7 +122,7 @@ export function ProfileSettingsForm({ user }: { user: User }) {
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <section className="overflow-hidden rounded-3xl border border-line bg-card shadow-card">
+      <section className="overflow-hidden rounded-2xl bg-surface">
         <div className="relative h-36 bg-surface">
           <Image
             src={cover}
@@ -132,7 +132,7 @@ export function ProfileSettingsForm({ user }: { user: User }) {
             className="object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-card/60 to-transparent" />
-          <label className="absolute right-3 top-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-card/90 px-3 py-1.5 text-xs font-medium text-ink shadow-sm backdrop-blur transition-colors hover:border-ink/20">
+          <label className="absolute right-3 top-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-card/90 px-3 py-1.5 text-xs font-medium text-ink backdrop-blur transition-colors hover:bg-card">
             {uploading === "cover" ? (
               <Loader2 className="size-3.5 animate-spin" />
             ) : (
@@ -155,9 +155,8 @@ export function ProfileSettingsForm({ user }: { user: User }) {
               name={name}
               size={78}
               ring
-              className="shadow-card"
             />
-            <label className="mb-1 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink/20">
+            <label className="mb-1 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-card">
               {uploading === "avatar" ? (
                 <Loader2 className="size-3.5 animate-spin" />
               ) : (
@@ -173,17 +172,11 @@ export function ProfileSettingsForm({ user }: { user: User }) {
               />
             </label>
           </div>
-          <p className="mt-3 font-code text-[0.52rem] uppercase tracking-[0.08em] text-faint">
-            JPG, PNG, WebP, or AVIF · up to 8 MB. Stored securely in your media library.
-          </p>
         </div>
       </section>
 
-      <section className="space-y-4 rounded-3xl border border-line bg-card p-4 shadow-card sm:p-5">
-        <div>
-          <p className="eyebrow">Public details</p>
-          <h2 className="mt-1 font-display text-2xl text-ink">How people find you</h2>
-        </div>
+      <section className="space-y-4 border-t border-line/60 pt-5">
+        <h2 className="font-display text-2xl text-ink">Public details</h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Name" htmlFor="settings-name" hint={`${name.length}/60`}>
@@ -261,14 +254,9 @@ export function ProfileSettingsForm({ user }: { user: User }) {
         </div>
       </section>
 
-      <section className="space-y-3 rounded-3xl border border-line bg-card p-4 shadow-card sm:p-5">
+      <section className="space-y-3 border-t border-line/60 pt-5">
         <div>
-          <p className="eyebrow">Interests</p>
-          <h2 className="mt-1 font-display text-2xl text-ink">What you return to</h2>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
-            Up to ten. These help Aster suggest people, rooms, and posts with shared
-            ground.
-          </p>
+          <h2 className="font-display text-2xl text-ink">Interests</h2>
         </div>
         <div className="flex flex-wrap gap-2">
           {options.map((interest) => {
@@ -298,7 +286,7 @@ export function ProfileSettingsForm({ user }: { user: User }) {
       </section>
 
       <div className="sticky bottom-20 z-10 flex justify-end lg:bottom-4">
-        <Button type="submit" disabled={pending} size="md" className="shadow-float">
+        <Button type="submit" disabled={pending} size="md">
           {pending ? (
             <Loader2 className="size-4 animate-spin" />
           ) : (

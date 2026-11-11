@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Monitor, Moon, Sparkles, Sun } from "lucide-react";
+import { Loader2, Monitor, Moon, Sun } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useTheme } from "@/components/theme/theme-provider";
 import { useToast } from "@/components/ui/toast";
@@ -19,19 +19,19 @@ const THEMES: {
   {
     value: "light",
     label: "Paper",
-    description: "Warm oat and ink, like a page in daylight.",
+    description: "Warm oat and ink.",
     icon: <Sun className="size-4" />,
   },
   {
     value: "dark",
     label: "Late studio",
-    description: "Low light, warm surfaces, no glare.",
+    description: "Low light, warm surfaces.",
     icon: <Moon className="size-4" />,
   },
   {
     value: "system",
     label: "Follow your device",
-    description: "Changes with your system setting.",
+    description: "Matches your system setting.",
     icon: <Monitor className="size-4" />,
   },
 ];
@@ -81,20 +81,13 @@ export function AppearanceSettings({
   };
 
   return (
-    <div className="space-y-4">
-      <section className="rounded-3xl border border-line bg-card p-4 shadow-card sm:p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="eyebrow">Atmosphere</p>
-            <h2 className="mt-1 font-display text-2xl text-ink">Choose your light</h2>
-            <p className="mt-1 text-xs leading-relaxed text-muted">
-              Aster is a reading surface first. Pick the one that feels easiest on
-              your eyes.
-            </p>
-          </div>
-          {pending ? <Loader2 className="mt-1 size-4 animate-spin text-faint" /> : null}
+    <div className="space-y-6">
+      <section>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-2xl text-ink">Light</h2>
+          {pending ? <Loader2 className="size-4 animate-spin text-faint" /> : null}
         </div>
-        <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
+        <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
           {THEMES.map((option) => {
             const active = theme === option.value;
             return (
@@ -104,16 +97,14 @@ export function AppearanceSettings({
                 onClick={() => chooseTheme(option.value)}
                 aria-pressed={active}
                 className={cn(
-                  "rounded-2xl border p-3.5 text-left transition-colors",
-                  active
-                    ? "border-vermilion/40 bg-vermilion-soft/30"
-                    : "border-line bg-surface/50 hover:border-line-strong",
+                  "rounded-xl bg-surface/60 p-3.5 text-left transition-colors hover:bg-surface",
+                  active && "bg-vermilion-soft/35 ring-1 ring-vermilion/25",
                 )}
               >
                 <span
                   className={cn(
-                    "flex size-8 items-center justify-center rounded-full border border-line bg-card text-muted",
-                    active && "border-vermilion/30 text-vermilion",
+                    "flex size-8 items-center justify-center rounded-full bg-card text-muted",
+                    active && "text-vermilion",
                   )}
                 >
                   {option.icon}
@@ -124,39 +115,24 @@ export function AppearanceSettings({
                 <span className="mt-0.5 block text-[0.7rem] leading-relaxed text-muted">
                   {option.description}
                 </span>
-                {active ? (
-                  <span className="mt-2 block font-code text-[0.5rem] uppercase tracking-[0.08em] text-vermilion">
-                    current
-                  </span>
-                ) : null}
               </button>
             );
           })}
         </div>
       </section>
 
-      <section className="rounded-3xl border border-line bg-card p-4 shadow-card sm:p-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="eyebrow">Movement</p>
-            <h2 className="mt-1 font-display text-2xl text-ink">Reduce motion</h2>
-            <p className="mt-1 max-w-md text-xs leading-relaxed text-muted">
-              Turns off story progress animation, fades, and most transitions. Your
-              system&apos;s reduced-motion setting is always respected, too.
-            </p>
-          </div>
-          <Switch
-            checked={motion || reduceMotion}
-            onCheckedChange={toggleMotion}
-            label="Reduce motion"
-          />
-        </div>
-        <div className="mt-4 flex items-start gap-2 rounded-2xl border border-line bg-surface/60 px-3 py-2.5">
-          <Sparkles className="mt-0.5 size-3.5 shrink-0 text-gold" />
-          <p className="text-xs leading-relaxed text-muted">
-            The interface should still feel alive without moving underneath you.
+      <section className="flex items-start justify-between gap-4 border-t border-line/60 pt-5">
+        <div>
+          <h2 className="font-display text-2xl text-ink">Reduce motion</h2>
+          <p className="mt-1 max-w-md text-xs leading-relaxed text-muted">
+            Turns off fades, story progress, and most transitions.
           </p>
         </div>
+        <Switch
+          checked={motion || reduceMotion}
+          onCheckedChange={toggleMotion}
+          label="Reduce motion"
+        />
       </section>
     </div>
   );

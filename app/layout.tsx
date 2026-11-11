@@ -62,7 +62,7 @@ export default async function RootLayout({
   const themeScript = `(function(){try{var t=window.localStorage.getItem("aster-theme")||"${theme}";var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";var r=window.localStorage.getItem("aster-reduce-motion");document.documentElement.dataset.reduceMotion=r===null?"${reduceMotion}":r;}catch(e){}})();`;
 
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {isSupabaseConfigured() ? (

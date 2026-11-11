@@ -52,16 +52,11 @@ export default async function ExplorePage({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <header>
-        <p className="eyebrow">Wander with intention</p>
-        <h1 className="mt-1.5 font-display text-[2.5rem] leading-none text-ink sm:text-[2.9rem]">
+        <h1 className="font-display text-[2.5rem] leading-none text-ink sm:text-[2.9rem]">
           Explore
         </h1>
-        <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted">
-          Find a person whose work you like, a room that feels like your kind of
-          table, or a topic you didn&apos;t know you were looking for.
-        </p>
       </header>
 
       <form action="/explore" role="search" className="relative">
@@ -73,11 +68,11 @@ export default async function ExplorePage({
           placeholder="Search people, posts, rooms, or topics"
           aria-label="Search Aster"
           autoFocus={false}
-          className="h-12 w-full rounded-2xl border border-line bg-card pl-11 pr-24 text-sm text-ink placeholder:text-faint shadow-card transition-colors focus:border-vermilion focus:outline-none focus-visible:ring-4 focus-visible:ring-vermilion/10"
+          className="h-12 w-full rounded-full bg-surface pl-11 pr-24 text-sm text-ink placeholder:text-faint transition-[background-color,box-shadow] focus:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion/20"
         />
         <button
           type="submit"
-          className="absolute right-1.5 top-1/2 h-9 -translate-y-1/2 rounded-xl bg-ink px-4 text-xs font-medium text-paper transition-opacity hover:opacity-90"
+          className="absolute right-1.5 top-1/2 h-9 -translate-y-1/2 rounded-full bg-ink px-4 text-xs font-medium text-paper transition-opacity hover:opacity-90"
         >
           Search
         </button>
@@ -87,17 +82,11 @@ export default async function ExplorePage({
         <>
           <section>
             <div className="mb-3 flex items-end justify-between">
-              <div>
-                <p className="eyebrow">A few introductions</p>
-                <h2 className="mt-1 font-display text-2xl text-ink">Worth knowing</h2>
-              </div>
-              <span className="font-code text-[0.56rem] uppercase tracking-[0.08em] text-faint">
-                based on your interests
-              </span>
+              <h2 className="font-display text-2xl text-ink">Worth knowing</h2>
             </div>
-            <div className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-card shadow-card">
+            <div className="divide-y divide-line/60">
               {suggestions.map((person) => (
-                <div key={person.id} className="flex items-start gap-3 p-4">
+                <div key={person.id} className="flex items-start gap-3 py-4">
                   <Link href={`/u/${person.handle}`} className="shrink-0">
                     <Avatar src={person.avatar} name={person.name} size={48} />
                   </Link>
@@ -137,10 +126,7 @@ export default async function ExplorePage({
 
           <section>
             <div className="mb-3 flex items-end justify-between">
-              <div>
-                <p className="eyebrow">Rooms with the door open</p>
-                <h2 className="mt-1 font-display text-2xl text-ink">Find your table</h2>
-              </div>
+              <h2 className="font-display text-2xl text-ink">Rooms</h2>
               <Link
                 href="/communities"
                 className="font-code text-[0.56rem] uppercase tracking-[0.08em] text-cobalt hover:underline"
@@ -155,17 +141,17 @@ export default async function ExplorePage({
             </div>
           </section>
 
-          <section className="rounded-3xl border border-line bg-surface/55 p-5">
+          <section className="border-t border-line/60 pt-5">
             <div className="flex items-center gap-2">
               <Sparkles className="size-4 text-vermilion" />
-              <h2 className="font-display text-2xl text-ink">Topics in the air</h2>
+              <h2 className="font-display text-2xl text-ink">Topics</h2>
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               {trends.map((trend) => (
                 <Link
                   key={trend.id}
                   href={`/explore?q=${encodeURIComponent(trend.label)}`}
-                  className="group inline-flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-2 transition-colors hover:border-vermilion/40"
+                  className="group inline-flex items-center gap-2 rounded-full bg-surface/70 px-3.5 py-2 transition-colors hover:bg-surface"
                 >
                   <Hash className="size-3 text-vermilion" />
                   <span className="text-xs font-medium text-ink">{trend.label}</span>
@@ -180,7 +166,7 @@ export default async function ExplorePage({
         </>
       ) : (
         <>
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-1">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line/60 pb-1">
             <ChipLinks
               items={[
                 { label: `People ${resultCounts.people}`, href: tabHref("people") },
@@ -191,15 +177,15 @@ export default async function ExplorePage({
               active={tabHref(type)}
             />
             <p className="pb-1 font-code text-[0.56rem] uppercase tracking-[0.08em] text-faint">
-              searching for “{query}”
+              “{query}”
             </p>
           </div>
 
           {type === "people" ? (
             results && results.people.length > 0 ? (
-              <div className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-card shadow-card">
+              <div className="divide-y divide-line/60">
                 {results.people.map((person) => (
-                  <div key={person.id} className="flex items-start gap-3 p-4">
+                  <div key={person.id} className="flex items-start gap-3 py-4">
                     <Link href={`/u/${person.handle}`} className="shrink-0">
                       <Avatar src={person.avatar} name={person.name} size={48} />
                     </Link>
@@ -233,15 +219,15 @@ export default async function ExplorePage({
             ) : (
               <EmptyState
                 icon={<Users className="size-5" />}
-                title="No people with that name"
-                description="Try a handle, an interest, or a city. Aster searches bios and interests too."
+                title="No people found"
+                description="Try a handle, an interest, or a city."
               />
             )
           ) : null}
 
           {type === "posts" ? (
             results && results.posts.length > 0 ? (
-              <div className="space-y-4">
+              <div className="divide-y divide-line/60">
                 {results.posts.map((post) => (
                   <PostCard key={post.id} post={post} viewerId={user.id} />
                 ))}
@@ -250,7 +236,7 @@ export default async function ExplorePage({
               <EmptyState
                 icon={<Search className="size-5" />}
                 title="No posts found"
-                description="That phrase hasn't been written here yet. Try a broader topic or one of the trending tags."
+                description="Try a broader topic or a trending tag."
               />
             )
           ) : null}
@@ -266,19 +252,19 @@ export default async function ExplorePage({
               <EmptyState
                 icon={<Users className="size-5" />}
                 title="No rooms found"
-                description="Try a category like photography, food, or community. Or start a room of your own."
+                description="Try another category, or start a room of your own."
               />
             )
           ) : null}
 
           {type === "tags" ? (
             results && results.tags.length > 0 ? (
-              <div className="overflow-hidden rounded-3xl border border-line bg-card shadow-card">
+              <div className="divide-y divide-line/60">
                 {results.tags.map((tag) => (
                   <Link
                     key={tag.id}
                     href={`/explore?q=${encodeURIComponent(tag.label)}`}
-                    className="flex items-center justify-between gap-4 border-b border-line px-4 py-3.5 last:border-b-0 hover:bg-surface"
+                    className="flex items-center justify-between gap-4 py-3.5 hover:text-vermilion"
                   >
                     <div>
                       <p className="text-sm font-medium text-ink">#{tag.label}</p>
@@ -297,7 +283,7 @@ export default async function ExplorePage({
               <EmptyState
                 icon={<Hash className="size-5" />}
                 title="No topics found"
-                description="Topics appear when people tag their posts. Try searching for a single word."
+                description="Try searching for a single word."
               />
             )
           ) : null}

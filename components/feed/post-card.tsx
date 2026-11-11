@@ -1,10 +1,5 @@
 import Link from "next/link";
-import {
-  BadgeCheck,
-  Globe2,
-  Lock,
-  Users,
-} from "lucide-react";
+import { BadgeCheck, Globe2, Lock, Users } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { PostActions } from "@/components/feed/post-actions";
 import { PostMedia } from "@/components/feed/post-media";
@@ -36,19 +31,13 @@ export function PostCard({
           : null;
 
   return (
-    <article
-      className={cn(
-        "overflow-hidden rounded-3xl border border-line bg-card shadow-card transition-colors",
-        detail && "shadow-none",
-        className,
-      )}
-    >
-      <div className="flex items-start gap-3 px-4 pt-4">
+    <article className={cn("relative py-4", className)}>
+      <div className="flex items-start gap-3">
         <Link href={`/u/${post.author.handle}`} className="shrink-0">
           <Avatar
             src={post.author.avatar}
             name={post.author.name}
-            size={42}
+            size={40}
             orbit={post.author.isOrbit}
           />
         </Link>
@@ -93,7 +82,7 @@ export function PostCard({
         />
       </div>
 
-      <div className="px-4 pb-3 pt-3">
+      <div className="pt-3">
         {post.community ? (
           <Link
             href={`/communities/${post.community.slug}`}
@@ -108,7 +97,7 @@ export function PostCard({
             className={cn(
               "whitespace-pre-line text-pretty text-ink",
               textOnly && !detail
-                ? "font-display text-[1.55rem] leading-[1.28]"
+                ? "font-display text-[1.5rem] leading-[1.3]"
                 : detail
                   ? "text-[1.02rem] leading-[1.7]"
                   : "text-[0.94rem] leading-[1.65]",
@@ -141,7 +130,7 @@ export function PostCard({
       </div>
 
       {!detail && post.comments.length > 0 ? (
-        <div className="mx-4 mb-3 border-t border-line/70 pt-3">
+        <div className="mt-3 border-t border-line/60 pt-3">
           <div className="space-y-2">
             {post.comments.slice(0, 2).map((comment) => (
               <div key={comment.id} className="flex gap-2">
@@ -181,7 +170,7 @@ export function PostCard({
           ) : null}
         </div>
       ) : !detail && post.commentCount > 0 ? (
-        <div className="mx-4 mb-3 border-t border-line/70 pt-3">
+        <div className="mt-3 border-t border-line/60 pt-3">
           <Link
             href={`/post/${post.id}#comments`}
             className="font-code text-[0.6rem] uppercase tracking-[0.08em] text-cobalt hover:underline"
@@ -202,7 +191,7 @@ export function PostCard({
         commentHref={`/post/${post.id}#comments`}
       />
       {post.editedAt ? (
-        <p className="px-4 pb-2 text-right font-code text-[0.52rem] text-faint">
+        <p className="pb-1 text-right font-code text-[0.52rem] text-faint">
           edited {formatRelativeTime(post.editedAt)}
         </p>
       ) : null}
@@ -217,13 +206,7 @@ export function MiniPostCard({
   post: PostView;
   viewerId: string;
 }) {
-  return (
-    <PostCard
-      post={post}
-      viewerId={viewerId}
-      className="[&_article]:shadow-none"
-    />
-  );
+  return <PostCard post={post} viewerId={viewerId} />;
 }
 
 export function VisibilityNote({ visibility }: { visibility: PostView["visibility"] }) {

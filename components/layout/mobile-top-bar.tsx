@@ -12,7 +12,7 @@ export function MobileTopBar({
   unreadNotifications: number;
 }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur-md lg:hidden">
+    <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/85 backdrop-blur-md lg:hidden">
       <div className="flex h-14 items-center justify-between px-4">
         <Logo size="sm" href="/home" />
         <div className="flex items-center gap-1">

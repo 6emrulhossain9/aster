@@ -142,7 +142,7 @@ function StoryComposerButton({
         toast({ title: "Story not published", description: result.error, tone: "error" });
         return;
       }
-      toast({ title: "Story published", description: "It will disappear in 24 hours.", tone: "success" });
+      toast({ title: "Story published", tone: "success" });
       setOpen(false);
       setFile(null);
       setCaption("");
@@ -170,7 +170,7 @@ function StoryComposerButton({
 
       <Modal
         title="Add to your story"
-        description="A moment for the next 24 hours. Images only."
+        description="Visible for 24 hours."
         open={open}
         onOpenChange={setOpen}
       >
@@ -183,7 +183,7 @@ function StoryComposerButton({
             onChange={(event) => void onFile(event.target.files?.[0])}
           />
           {file ? (
-            <div className="relative aspect-[4/5] max-h-72 overflow-hidden rounded-2xl border border-line bg-surface">
+            <div className="relative aspect-[4/5] max-h-72 overflow-hidden rounded-2xl bg-surface">
               <Image src={file.url} alt="Story preview" fill sizes="400px" className="object-cover" />
               <button
                 type="button"
@@ -198,7 +198,7 @@ function StoryComposerButton({
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong bg-surface/60 text-muted transition-colors hover:border-vermilion hover:text-ink"
+              className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-2xl bg-surface/60 text-muted transition-colors hover:bg-surface hover:text-ink"
             >
               {uploading ? (
                 <Loader2 className="size-6 animate-spin" />
@@ -206,7 +206,6 @@ function StoryComposerButton({
                 <Plus className="size-6" />
               )}
               <span className="text-sm">{uploading ? "Uploading…" : "Choose a photo"}</span>
-              <span className="text-xs text-faint">JPG, PNG, WebP or AVIF · up to 8 MB</span>
             </button>
           )}
           <input
@@ -215,7 +214,7 @@ function StoryComposerButton({
             maxLength={140}
             placeholder="Add a small caption (optional)"
             aria-label="Story caption"
-            className="h-11 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-ink placeholder:text-faint focus:border-vermilion focus:outline-none"
+            className="h-11 w-full rounded-xl bg-surface px-3.5 text-sm text-ink placeholder:text-faint focus:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion/20"
           />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>

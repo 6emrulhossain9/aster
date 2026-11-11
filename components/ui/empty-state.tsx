@@ -9,24 +9,28 @@ export function EmptyState({
 }: {
   icon?: React.ReactNode;
   title: string;
-  description: string;
+  description?: string;
   action?: React.ReactNode;
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-3xl border border-dashed border-line-strong bg-surface/50 px-6 py-14 text-center",
+        "flex flex-col items-center justify-center px-6 py-14 text-center",
         className,
       )}
     >
       {icon ? (
-        <div className="mb-4 flex size-11 items-center justify-center rounded-full border border-line bg-card text-muted">
+        <div className="mb-4 flex size-11 items-center justify-center rounded-full bg-surface text-muted">
           {icon}
         </div>
       ) : null}
       <h3 className="font-display text-2xl text-ink">{title}</h3>
-      <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">{description}</p>
+      {description ? (
+        <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
+          {description}
+        </p>
+      ) : null}
       {action ? <div className="mt-5">{action}</div> : null}
     </div>
   );

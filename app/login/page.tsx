@@ -33,7 +33,7 @@ export default async function LoginPage({
           <em className="text-vermilion">on for you.</em>
         </>
       }
-      description="Pick up the conversations, people, and small observations you left here. Your orbit remembers."
+      description="Pick up where you left off."
       footer={
         <span>
           Just looking around?{" "}

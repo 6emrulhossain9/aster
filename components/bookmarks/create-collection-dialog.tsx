@@ -48,7 +48,7 @@ export function CreateCollectionDialog({
   return (
     <Modal
       title="A new collection"
-      description="Collections are little shelves for the things you want to find again."
+      description="A shelf for saved posts."
       trigger={trigger}
       open={open}
       onOpenChange={setOpen}
