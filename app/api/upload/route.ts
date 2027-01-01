@@ -23,6 +23,33 @@ const MAX_VIDEO = 50 * 1024 * 1024;
 
 export const runtime = "nodejs";
 
+function matchesMagicBytes(buf: Buffer, mime: string): boolean {
+  if (buf.length < 12) return false;
+  switch (mime) {
+    case "image/jpeg":
+      return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+    case "image/png":
+      return buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    case "image/gif": {
+      const h = buf.subarray(0, 6).toString("ascii");
+      return h === "GIF87a" || h === "GIF89a";
+    }
+    case "image/webp":
+      return buf.subarray(0, 4).toString("ascii") === "RIFF" && buf.subarray(8, 12).toString("ascii") === "WEBP";
+    case "image/avif":
+      return buf.subarray(4, 8).toString("ascii") === "ftyp" &&
+        ["avif", "avis", "mif1", "msf1"].includes(buf.subarray(8, 12).toString("ascii"));
+    case "video/mp4":
+    case "video/quicktime":
+      return buf.subarray(4, 8).toString("ascii") === "ftyp";
+    case "video/webm":
+      return buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3;
+    default:
+      return false;
+  }
+}
+
+
 export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user) {
@@ -57,6 +84,12 @@ export async function POST(request: Request) {
   }
 
   const bytes = Buffer.from(await file.arrayBuffer());
+  if (!matchesMagicBytes(bytes, file.type)) {
+    return NextResponse.json(
+      { error: "File contents do not match the declared media type." },
+      { status: 415 },
+    );
+  }
   const fileName = `${user.id}/${randomUUID()}.${extension}`;
 
   if (isSupabaseConfigured()) {
